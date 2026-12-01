@@ -23,7 +23,7 @@
         "express-rate-limit": "^8.7.4",
         "express-session": "^1.19.0",
         "helmet": "^8.2.0",
-        "http-proxy-middleware": "^3.0.7",
+        "http-proxy-middleware": "^3.0.11",
         "lusca": "^1.7.0",
         "reflect-metadata": "^0.2.2",
         "session-file-store": "^1.5.0",
