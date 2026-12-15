@@ -40,7 +40,12 @@ describe('demo 6 routes', () => {
             [['irma-demo.gemeente.personalData.fullname']],
             [['irma-demo.sidn-pbdf.email.email']],
             [['irma-demo.sidn-pbdf.mobilenumber.mobilenumber']],
-            [['irma-demo.amsterdam.incomeStatement.incomeThreshold', 'irma-demo.amsterdam.incomeStatement.year']]
+            [
+                [
+                    { type: 'irma-demo.amsterdam.incomeStatement.incomeThreshold', notNull: true },
+                    'irma-demo.amsterdam.incomeStatement.year'
+                ]
+            ]
         ]);
     });
 
@@ -51,7 +56,12 @@ describe('demo 6 routes', () => {
             [['pbdf.gemeente.personalData.fullname']],
             [['pbdf.sidn-pbdf.email.email']],
             [['pbdf.sidn-pbdf.mobilenumber.mobilenumber']],
-            [['irma-demo.amsterdam.incomeStatement.incomeThreshold', 'irma-demo.amsterdam.incomeStatement.year']]
+            [
+                [
+                    { type: 'irma-demo.amsterdam.incomeStatement.incomeThreshold', notNull: true },
+                    'irma-demo.amsterdam.incomeStatement.year'
+                ]
+            ]
         ]);
     });
 

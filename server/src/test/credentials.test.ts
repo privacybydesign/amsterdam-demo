@@ -1,4 +1,4 @@
-import { CredentialSet, CredentialSetFunction, IDemoCredentials } from '@typedefs/index';
+import { CredentialSet, CredentialSetFunction, IAttributeRequest, IDemoCredentials } from '@typedefs/index';
 import { demoCredentials18, demoCredentials65 } from '@api/demo1';
 import { demoCredentials as demo2Credentials } from '@api/demo2';
 import { demoCredentials as demo3Credentials } from '@api/demo3';
@@ -95,11 +95,26 @@ describe('demo credential sets contain no duplicate disclosure options', () => {
     // Data minimisation in demo6: proving that the income is below the norm must
     // not disclose the income itself, so only the threshold attribute is requested.
     it('requests the income threshold in demo6 and never the income itself', () => {
-        const flatOptions = (set: IDemoCredentials['DEMO']) => resolve(set).flat(2) as unknown as string[];
+        const requested = (set: IDemoCredentials['DEMO']) =>
+            (resolve(set).flat(2) as unknown as (string | IAttributeRequest)[]).map(attribute =>
+                typeof attribute === 'string' ? { type: attribute } : attribute
+            );
 
         for (const set of [demo6RegistrationCredentials.DEMO, demo6RegistrationCredentials.PRODUCTION]) {
-            expect(flatOptions(set)).toContain('irma-demo.amsterdam.incomeStatement.incomeThreshold');
-            expect(flatOptions(set)).not.toContain('irma-demo.amsterdam.incomeStatement.income');
+            const ids = requested(set).map(attribute => attribute.type);
+            expect(ids).toContain('irma-demo.amsterdam.incomeStatement.incomeThreshold');
+            expect(ids).not.toContain('irma-demo.amsterdam.incomeStatement.income');
+        }
+    });
+
+    // The threshold is optional in the scheme. Without `notNull` the Yivi app offers an
+    // income statement in which it is empty and then fails the session.
+    it('only accepts an income statement in demo6 that has the income threshold filled in', () => {
+        for (const set of [demo6RegistrationCredentials.DEMO, demo6RegistrationCredentials.PRODUCTION]) {
+            expect(resolve(set).flat(2)).toContainEqual({
+                type: 'irma-demo.amsterdam.incomeStatement.incomeThreshold',
+                notNull: true
+            });
         }
     });
 });

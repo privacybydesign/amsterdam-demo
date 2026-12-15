@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import Logger from '@loaders/logger';
-import { IDemoCredentials } from '@typedefs/index';
+import { IAttributeRequest, IDemoCredentials } from '@typedefs/index';
 import { processDemoRequest } from './index';
 
 // Demo 6: Registratie Ateliers en Broedplaatsen.
@@ -13,8 +13,13 @@ import { processDemoRequest } from './index';
 // Data minimisation: the municipality only needs to know that the income is below
 // the norm, so the request asks for the income threshold (and the year it applies
 // to) and never for `irma-demo.amsterdam.incomeStatement.income` itself.
-const incomeThreshold = [
-    'irma-demo.amsterdam.incomeStatement.incomeThreshold',
+//
+// The threshold is an optional attribute. `notNull` keeps an income statement without
+// it (issued before the attribute existed, or with the field left empty) from being
+// offered: the Yivi app then asks the user to load the credential again instead of
+// failing on the empty attribute.
+const incomeThreshold: (string | IAttributeRequest)[] = [
+    { type: 'irma-demo.amsterdam.incomeStatement.incomeThreshold', notNull: true },
     'irma-demo.amsterdam.incomeStatement.year'
 ];
 
