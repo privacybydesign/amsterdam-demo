@@ -12,7 +12,7 @@ const content = {
     },
     home: {
         breadcrumbs: `- [Home](/)`,
-        title: `# Discover Yivi with the help of five demos`,
+        title: `# Discover Yivi with the help of six demos`,
         intro: `Yivi is an app you can use to prove who you are when online. Yivi offers a new way of logging in, and is different to other familiar methods like DigiD.
 
 Try out Yivi first? Please find various demos to find out how Yivi works. Use your own details to see the demos. The City of Amsterdam will not store this data.
@@ -55,6 +55,10 @@ Would you like to know more about Yivi?
         demo5Card: {
             title: `Demo 5: Reporting public nuisance`,
             body: `Report public nuisance and keep informed about your report by disclosing your contact information.`
+        },
+        demo6Card: {
+            title: `Demo 6: Registration Studios and Creative Hubs`,
+            body: `Register for studio space and prove that your income is below the income threshold, without sharing your income.`
         },
         sidebar: {
             box: `Prove who you are with Yivi, simply and in a way that suits you
@@ -428,6 +432,258 @@ This can be used for:
         }
     },
 
+    demo6: {
+        // Demo 6 is built with the Amsterdam Design System. Texts are plain strings;
+        // only [label](url) links are interpreted.
+        pageTitle: `Registration Studios and Creative Hubs`,
+        brandName: `Studios and Creative Hubs`,
+        skipLink: `Skip to content`,
+        menu: {
+            navigationLabel: `Main menu`,
+            logoLinkTitle: `Go to the overview of the Yivi demos`,
+            allDemos: `All demos`,
+            switchLanguage: `Nederlands`
+        },
+        demoAlert: {
+            heading: `This is a demo`,
+            body: `You will not create a real account and your details will not be kept. For this demo you need the following in your Yivi app:`,
+            requirements: [
+                `your name, your e-mail address and your mobile phone number;`,
+                `the demo data [Demo Registered income](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement). Enter ‘Lower than € 51,537’ as the Income threshold;`,
+                `to respond to a studio: the demo data [Demo CAWA test](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/cawaTest) or [Demo CAWA plus test](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/cawaPlusTest), with the result ‘Positive’.`
+            ],
+            credentialSource: `Load data from`,
+            credentialSourceDemo: `demo`,
+            credentialSourceProduction: `production`
+        },
+        start: {
+            title: `Registration Studios and Creative Hubs`,
+            how: {
+                heading: `How can you respond to studio space?`,
+                body: `You need an account with Studios and Creative Hubs (Ateliers en Broedplaatsen). You create the account here. The available studio space is listed on Makelpunt. Assessment criteria apply to be eligible for studio space.`
+            },
+            costs: {
+                heading: `Costs`,
+                body: `An account for Studios and Creative Hubs costs € 25.00 for a period of 5 years.`
+            },
+            register: {
+                heading: `Registering`,
+                body: `Register with your personal and contact details and with proof that your annual income is below the income threshold.`
+            },
+            why: {
+                title: `Why are these details requested?`,
+                personal: {
+                    heading: `Personal details`,
+                    body: [`The City of Amsterdam then knows for certain that it is you.`]
+                },
+                contact: {
+                    heading: `Contact details`,
+                    body: [
+                        `The e-mail address is your username and cannot be changed afterwards.`,
+                        `We use your telephone number if we have questions about your application.`
+                    ]
+                },
+                income: {
+                    heading: `Annual income`,
+                    body: [
+                        `To be eligible for a studio, your income may not be higher than € 51,537 (price level 2026). You prove this with your annual income according to the Tax and Customs Administration.`,
+                        `With Yivi you only share that your income is lower than this threshold. You do not share how much you earn exactly.`
+                    ]
+                }
+            },
+            optionYivi: {
+                heading: `Option 1: Share details with Yivi`,
+                body: `Use the Yivi app and share the requested details. We then no longer need to check your details. You can respond to studios straight away.`,
+                minimisation: `You do not share your income, only that it is lower than € 51,537.`,
+                button: `Enter details with Yivi`,
+                noYivi: `Do you not yet have Yivi? Go to [Download Yivi](https://yivi.app/download) or read the explanation: [What is Yivi?](https://yivi.app/en)`
+            },
+            optionManual: {
+                heading: `Option 2: Enter details yourself`,
+                body: `Enter your details yourself. We check them first. Your application will be handled within 5 working days. After that you can respond to all studios.`,
+                button: `Enter all details yourself`
+            },
+            login: {
+                heading: `Log in`,
+                body: `If you already have an account, please log in.`,
+                link: `Log in to Studios and Creative Hubs`
+            }
+        },
+        dialog: {
+            heading: `Identify yourself`,
+            intro: `Take the following steps:`,
+            scan: `Scan the QR code below with your Yivi app.`,
+            openApp: `Open your Yivi app with the button below.`,
+            shareRegistration: `Choose in your Yivi app whether you want to share the requested details for a registration for Studios and Creative Hubs.`,
+            shareTest: `Choose in your Yivi app whether you want to share your test result to respond to this studio.`,
+            close: `Close`,
+            cancel: `Cancel`
+        },
+        cancelled: {
+            heading: `Nothing shared`,
+            body: `You have not shared your details. You can try again.`
+        },
+        error: {
+            registrationHeading: `Registration failed`,
+            registrationIntro: `The registration has failed. This can have several causes:`,
+            responseHeading: `Responding failed`,
+            responseIntro: `Responding to this studio has failed. This can have several causes:`,
+            causes: [`The network connection was temporarily lost.`, `The application is temporarily unavailable.`],
+            outro: `You can try to send your details again. Does the problem persist? Then please contact Studios and Creative Hubs.`
+        },
+        confirmation: {
+            title: `Confirmation`,
+            alert: {
+                heading: `Registration received`,
+                body: `Your application for access to Studios and Creative Hubs has been granted. Your income meets the conditions. After paying the registration fee you can log in straight away.`
+            },
+            shared: {
+                heading: `You have shared these details`,
+                name: `Name`,
+                email: `E-mail address`,
+                phone: `Mobile phone number`,
+                income: `Annual income`,
+                incomeYear: `[] (income for [])`,
+                notShared: `You have not shared how much you earn exactly. The City of Amsterdam only knows that your income is lower than the income threshold.`,
+                notStored: `This is a demo: the details you have shared will not be kept.`
+            },
+            payment: {
+                heading: `Access after payment`,
+                body: `You can use Studios and Creative Hubs once you have paid the registration fee. The registration fee is € 25 and is valid for 5 years. This is how it works:`,
+                steps: [
+                    `You pay the registration fee with iDEAL or credit card. You can pay straight away by choosing ‘Pay registration fee’.`,
+                    `The payment is processed by our payment provider.`,
+                    `After payment you can log in straight away and respond to the available studios.`
+                ],
+                warning: `Please note: if you do not pay the registration fee, your details will be deleted immediately.`,
+                button: `Pay registration fee`,
+                demoNote: `You do not pay anything in this demo. You continue directly to the available studios.`
+            }
+        },
+        incomeCheck: {
+            title: `Income test`,
+            tooHigh: {
+                heading: `Income higher than the norm`,
+                studiosHeading: `Studios`,
+                studiosBody: `For the studios, your income (verzamelinkomen) may not be higher than € 51,537. Was your income over the past year higher than € 51,537? Then you may average the income over the three preceding years. You meet the income requirement if your average income over the past three years is lower than € 51,537.`,
+                housingHeading: `Studio homes`,
+                housingBody: `Studio homes are allocated according to income.`
+            },
+            notProven: {
+                heading: `Income threshold not proven`,
+                body: `The details you have shared do not show that your income is lower than € 51,537.`
+            },
+            shared: `You have shared with Yivi: ‘[]’.`,
+            sharedNothing: `You have not shared an income threshold.`,
+            demoHint: `This is a demo. Would you like to complete the registration? Then load the demo data [Demo Registered income](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement) again and enter ‘Lower than € 51,537’ as the Income threshold.`,
+            button: `Try again`
+        },
+        manual: {
+            title: `Income test`,
+            demoNote: {
+                heading: `This is a demo`,
+                body: `In this demo we skip entering your personal and contact details. You only complete the income test.`
+            },
+            income: {
+                heading: `Income`,
+                body: `You can make use of studios if your income (verzamelinkomen) is lower than the norm: € 51,537 (price level 2026). After the registration you can prove this with an income statement from the Tax and Customs Administration.`,
+                legend: `Is your income lower or higher than the norm?`,
+                lower: `My income is lower than the norm`,
+                higher: `My income is higher than the norm`,
+                required: `Choose whether your income is lower or higher than the norm.`
+            },
+            submit: `Send registration`,
+            back: `Back`
+        },
+        manualDone: {
+            title: `Confirmation`,
+            alert: {
+                heading: `Registration received`,
+                body: `We check your details first. Your application will be handled within 5 working days. After that you can respond to all studios.`
+            },
+            difference: {
+                heading: `What is the difference with Yivi?`,
+                items: [
+                    `You still have to send an income statement from the Tax and Customs Administration. It states your full income. With Yivi you only share that your income is lower than the income threshold.`,
+                    `An employee checks your details. That takes up to 5 working days. With Yivi it is immediately certain that your details are correct and you can respond to studios straight away.`
+                ]
+            },
+            notStored: `This is a demo: no registration has been sent.`,
+            button: `Try it with Yivi`
+        },
+        offer: {
+            title: `Responding to a studio`,
+            demoNote: {
+                heading: `This is a demo`,
+                afterPayment: `You have not paid anything and you are not really logged in. This is what it looks like when you have an account.`,
+                afterLogin: `You are not really logged in. This is what it looks like when you have an account.`
+            },
+            intro: `The available studio space is listed on Makelpunt. A test applies to every studio. With Yivi you prove that you have a positive test result. You then do not have to send any proof.`,
+            status: {
+                heading: `Test status`,
+                income: `Income test`,
+                proven: `Proven`,
+                provenUntil: `Proven, valid up to and including []`,
+                notProven: `Not yet proven`
+            },
+            tests: {
+                cawa: `CAWA test`,
+                cawaPlus: `CAWA plus test`
+            },
+            studios: {
+                heading: `Examples of available studios`,
+                cawa: {
+                    heading: `Studio in a creative hub`,
+                    requirement: `For this studio you must meet the CAWA test.`
+                },
+                cawaPlus: {
+                    heading: `Studio of the City of Amsterdam`,
+                    requirement: `For this studio you must meet the CAWA plus test.`
+                },
+                portfolio: `Make sure your portfolio is up to date before you respond.`,
+                button: `Respond to this studio`
+            },
+            result: {
+                success: {
+                    heading: `Response received`,
+                    body: `You have proven that you have a positive result for the [].`,
+                    validUntil: `This test is valid up to and including [].`,
+                    notSent: `This is a demo: your response has not been sent.`
+                },
+                negative: {
+                    heading: `Responding not possible`,
+                    body: `Your result for the [] is ‘[]’. For this studio you need a positive result.`,
+                    bodyNoResult: `You have not shared a result for the []. For this studio you need a positive result.`
+                },
+                expired: {
+                    heading: `Test no longer valid`,
+                    body: `Your [] was valid up to and including []. For this studio you need a valid test.`
+                }
+            },
+            restart: `Start again`,
+            otherDemos: `Try the other demos`
+        },
+        footer: {
+            contactHeading: `Contact`,
+            contactBody: `Do you have a question and can you not find the answer on this website? Then please contact Studios and Creative Hubs.`,
+            contactLink: `Contact details and opening hours`,
+            contactUrl: `https://www.amsterdam.nl/en/contact/`,
+            menuHeading: `About this website`,
+            menu: [
+                {
+                    label: `About this site`,
+                    href: `https://www.amsterdam.nl/en/general-items/items-footer/about-website/`
+                },
+                {
+                    label: `Privacy`,
+                    href: `https://www.amsterdam.nl/en/general-items/items-footer/privacy-city-of-amsterdam/`
+                },
+                { label: `Accessibility`, href: `/toegankelijkheidsverklaring` },
+                { label: `Cookies on this site`, href: `/cookies` }
+            ]
+        }
+    },
+
     showQrOnMobile: {
         label: `Do you have Yivi on another device?`,
         link: `Show QR code`
@@ -557,6 +813,9 @@ This statement is based on the [‘Give Yivi a try’ accessibility check](/asse
                 src: 'overlast-melden-bloembakken',
                 alt: 'Photo of underground waste containers'
             }
+        },
+        demo6: {
+            header: { src: 'wijken/westelijk-havengebied', alt: 'Photo of a work of art in public space' }
         }
     },
 

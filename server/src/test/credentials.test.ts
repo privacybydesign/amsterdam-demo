@@ -4,6 +4,11 @@ import { demoCredentials as demo2Credentials } from '@api/demo2';
 import { demoCredentials as demo3Credentials } from '@api/demo3';
 import { demoCredentials as demo4Credentials } from '@api/demo4';
 import { demoCredentials as demo5Credentials } from '@api/demo5';
+import {
+    registrationCredentials as demo6RegistrationCredentials,
+    cawaCredentials as demo6CawaCredentials,
+    cawaPlusCredentials as demo6CawaPlusCredentials
+} from '@api/demo6';
 
 /**
  * The IRMA disclose structure is a conjunction of disjunctions: the outer array
@@ -47,7 +52,10 @@ const credentialSets: Array<[string, IDemoCredentials]> = [
     ['demo2', demo2Credentials],
     ['demo3', demo3Credentials],
     ['demo4', demo4Credentials],
-    ['demo5', demo5Credentials]
+    ['demo5', demo5Credentials],
+    ['demo6 (registration)', demo6RegistrationCredentials],
+    ['demo6 (CAWA test)', demo6CawaCredentials],
+    ['demo6 (CAWA plus test)', demo6CawaPlusCredentials]
 ];
 
 describe('demo credential sets contain no duplicate disclosure options', () => {
@@ -82,5 +90,16 @@ describe('demo credential sets contain no duplicate disclosure options', () => {
 
         expect(occurrences('pbdf.pilot-amsterdam.passport.over18')).toBe(1);
         expect(occurrences('pbdf.pilot-amsterdam.idcard.over18')).toBe(1);
+    });
+
+    // Data minimisation in demo6: proving that the income is below the norm must
+    // not disclose the income itself, so only the threshold attribute is requested.
+    it('requests the income threshold in demo6 and never the income itself', () => {
+        const flatOptions = (set: IDemoCredentials['DEMO']) => resolve(set).flat(2) as unknown as string[];
+
+        for (const set of [demo6RegistrationCredentials.DEMO, demo6RegistrationCredentials.PRODUCTION]) {
+            expect(flatOptions(set)).toContain('irma-demo.amsterdam.incomeStatement.incomeThreshold');
+            expect(flatOptions(set)).not.toContain('irma-demo.amsterdam.incomeStatement.income');
+        }
     });
 });

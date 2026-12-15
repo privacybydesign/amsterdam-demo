@@ -1,0 +1,52 @@
+/*
+ * Page specific styles for demo 6. Everything else comes from the Amsterdam
+ * Design System; values below use its tokens.
+ */
+
+/* The step title receives focus programmatically; it is not interactive. */
+.demo6-title:focus {
+    outline: none;
+}
+
+/* A button that looks like a link (see LinkButton). */
+.demo6-link-button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    text-align: start;
+}
+
+/* Links in the page header inherit their font; a button does not do that by default. */
+.ams-page-header__menu-link.demo6-link-button {
+    font-family: inherit;
+    padding-block: var(--ams-page-header-menu-item-padding-block);
+}
+
+.demo6-yivi-logo {
+    block-size: 3rem;
+    display: block;
+    inline-size: auto;
+}
+
+/* The element in which yivi-web renders the QR code (or, on a phone, the button that opens the app). */
+.demo6-yivi-qr {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    margin-inline: auto;
+    min-block-size: 16rem;
+}
+
+.demo6-yivi-qr .yivi-web-qr-code {
+    block-size: 16rem;
+    inline-size: 16rem;
+}
+
+.demo6-yivi-qr a.yivi-web-button {
+    color: #fff;
+}
+
+.demo6-status-icon {
+    vertical-align: middle;
+}

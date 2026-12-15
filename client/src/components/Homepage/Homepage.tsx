@@ -94,6 +94,14 @@ const Homepage: React.FC<IProps> = () => {
                             >
                                 <ReactMarkDown source={content.home.demo5Card.body} />
                             </Article>
+                            <Article
+                                imageSrc={content.responsiveImages.demo6.header.src}
+                                imageAlt={content.responsiveImages.demo6.header.alt}
+                                title={content.home.demo6Card.title}
+                                href={AppRoutes.DEMO6.path}
+                            >
+                                <ReactMarkDown source={content.home.demo6Card.body} />
+                            </Article>
                         </ArticleContainer>
                     </section>
                 </AscLocal.Column>
