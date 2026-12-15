@@ -16,7 +16,7 @@ const registration: Disclosed = [
     [attribute('pbdf.sidn-pbdf.email.email', 'vincent@example.com')],
     [attribute('pbdf.sidn-pbdf.mobilenumber.mobilenumber', '0612345678')],
     [
-        attribute('irma-demo.amsterdam.incomeStatement.incomeThreshold', 'Lager dan € 51.537'),
+        attribute('irma-demo.amsterdam.incomeStatement.incomeThreshold', 'yes'),
         attribute('irma-demo.amsterdam.incomeStatement.year', '2025')
     ]
 ];

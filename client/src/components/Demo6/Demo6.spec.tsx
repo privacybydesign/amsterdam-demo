@@ -176,7 +176,7 @@ describe('Demo6', () => {
         });
 
         it('confirms the registration when the income is below the norm', async () => {
-            mockSession(registration('Lager dan € 51.537'));
+            mockSession(registration('yes'));
             await renderDemo();
             await click('startYiviButton');
 
@@ -195,27 +195,31 @@ describe('Demo6', () => {
         });
 
         it('explains the rules when the income is above the norm', async () => {
-            mockSession(registration('Hoger dan € 51.537'));
+            mockSession(registration('no'));
             await renderDemo();
             await click('startYiviButton');
 
             expect(await screen.findByTestId('incomeTooHighAlert')).toHaveTextContent(
                 'Verzamelinkomen hoger dan de norm'
             );
-            expect(screen.getByTestId('sharedIncomeThreshold')).toHaveTextContent('Hoger dan € 51.537');
+            expect(screen.getByTestId('sharedIncomeThreshold')).toHaveTextContent(
+                'U heeft met Yivi gedeeld dat uw inkomen niet lager is dan € 51.537.'
+            );
             expect(screen.queryByTestId('registrationReceivedAlert')).toBeNull();
 
             await click('retryButton');
             expect(screen.getByTestId('startYiviButton')).toBeInTheDocument();
         });
 
-        it('does not accept a threshold above the norm as proof', async () => {
-            mockSession(registration('Lager dan € 60.000'));
+        it('does not accept a value other than yes or no as proof', async () => {
+            mockSession(registration('Lager dan € 51.537'));
             await renderDemo();
             await click('startYiviButton');
 
             expect(await screen.findByTestId('incomeNotProvenAlert')).toBeInTheDocument();
-            expect(screen.getByTestId('sharedIncomeThreshold')).toHaveTextContent('Lager dan € 60.000');
+            expect(screen.getByTestId('sharedIncomeThreshold')).toHaveTextContent(
+                'U heeft met Yivi gedeeld: ‘Lager dan € 51.537’.'
+            );
         });
 
         it('does not accept an income statement without a threshold', async () => {
@@ -296,7 +300,7 @@ describe('Demo6', () => {
 
     describe('responding to an atelier', () => {
         it('continues to the offer after the registration', async () => {
-            mockSession(registration('Lager dan € 51.537'));
+            mockSession(registration('yes'));
             await renderDemo();
             await click('startYiviButton');
             await screen.findByTestId('registrationReceivedAlert');

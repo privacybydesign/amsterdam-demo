@@ -13,10 +13,11 @@ interface IProps {
 const ConfirmationStep: React.FC<IProps> = ({ registration, onPay }) => {
     const { confirmation } = useContent().demo6;
     const { shared, payment } = confirmation;
-    const { fullname, email, mobilenumber, incomeThreshold, year } = registration.attributes;
+    const { fullname, email, mobilenumber, year } = registration.attributes;
 
-    const income =
-        incomeThreshold && year ? insertInPlaceholders(shared.incomeYear, [incomeThreshold, year]) : incomeThreshold;
+    // This step is only reached with an income below the threshold. The credential
+    // says yes or no; which threshold that is about is known here, not disclosed.
+    const income = year ? insertInPlaceholders(shared.incomeYear, [shared.incomeBelow, year]) : shared.incomeBelow;
     const sharedDetails: Array<[string, string | undefined]> = [
         [shared.name, fullname],
         [shared.email, email],

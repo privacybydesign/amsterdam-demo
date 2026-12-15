@@ -449,7 +449,7 @@ This can be used for:
             body: `You will not create a real account and your details will not be kept. For this demo you need the following in your Yivi app:`,
             requirements: [
                 `your name, your e-mail address and your mobile phone number;`,
-                `the demo data [Demo Registered income](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement). Enter ‘Lower than € 51,537’ as the Income threshold;`,
+                `the demo data [Demo Registered income](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement). Enter ‘yes’ for ‘Below income threshold for studios’;`,
                 `to respond to a studio: the demo data [Demo CAWA test](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/cawaTest) or [Demo CAWA plus test](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/cawaPlusTest), with the result ‘Positive’.`
             ],
             credentialSource: `Load data from`,
@@ -543,6 +543,7 @@ This can be used for:
                 email: `E-mail address`,
                 phone: `Mobile phone number`,
                 income: `Annual income`,
+                incomeBelow: `Lower than € 51,537`,
                 incomeYear: `[] (income for [])`,
                 notShared: `You have not shared how much you earn exactly. The City of Amsterdam only knows that your income is lower than the income threshold.`,
                 notStored: `This is a demo: the details you have shared will not be kept.`
@@ -573,9 +574,10 @@ This can be used for:
                 heading: `Income threshold not proven`,
                 body: `The details you have shared do not show that your income is lower than € 51,537.`
             },
+            sharedAbove: `You have shared with Yivi that your income is not lower than € 51,537.`,
             shared: `You have shared with Yivi: ‘[]’.`,
             sharedNothing: `You have not shared an income threshold.`,
-            demoHint: `This is a demo. Would you like to complete the registration? Then load the demo data [Demo Registered income](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement) again and enter ‘Lower than € 51,537’ as the Income threshold.`,
+            demoHint: `This is a demo. Would you like to complete the registration? Then load the demo data [Demo Registered income](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement) again and enter ‘yes’ for ‘Below income threshold for studios’.`,
             button: `Try again`
         },
         manual: {

@@ -17,13 +17,23 @@ interface IProps {
 const IncomeCheckStep: React.FC<IProps> = ({ registration, onRetry }) => {
     const { incomeCheck } = useContent().demo6;
     const { incomeThreshold } = registration.attributes;
+    const aboveNorm = registration.incomeCheck === IncomeCheck.ABOVE_NORM;
+
+    const shared = (): string => {
+        if (aboveNorm) {
+            return incomeCheck.sharedAbove;
+        }
+
+        // Something other than yes or no: show it, so it is clear what was shared.
+        return incomeThreshold ? insertInPlaceholders(incomeCheck.shared, incomeThreshold) : incomeCheck.sharedNothing;
+    };
 
     return (
         <Grid paddingBottom="2x-large" paddingTop="x-large">
             <Grid.Cell className="ams-prose" span={{ narrow: 4, medium: 8, wide: 8 }}>
                 <StepTitle>{incomeCheck.title}</StepTitle>
 
-                {registration.incomeCheck === IncomeCheck.ABOVE_NORM ? (
+                {aboveNorm ? (
                     <IncomeTooHighAlert />
                 ) : (
                     <Alert
@@ -36,11 +46,7 @@ const IncomeCheckStep: React.FC<IProps> = ({ registration, onRetry }) => {
                     </Alert>
                 )}
 
-                <Paragraph data-testid="sharedIncomeThreshold">
-                    {incomeThreshold
-                        ? insertInPlaceholders(incomeCheck.shared, incomeThreshold)
-                        : incomeCheck.sharedNothing}
-                </Paragraph>
+                <Paragraph data-testid="sharedIncomeThreshold">{shared()}</Paragraph>
                 <Paragraph>
                     <InlineText text={incomeCheck.demoHint} />
                 </Paragraph>

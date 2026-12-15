@@ -461,7 +461,7 @@ Dit kan worden gebruikt voor:
             body: `U maakt geen echt account aan en uw gegevens worden niet bewaard. Voor deze demo heeft u in uw Yivi-app nodig:`,
             requirements: [
                 `uw naam, uw e-mailadres en uw mobiele telefoonnummer;`,
-                `de demogegevens [Demo Geregistreerd inkomen](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement). Vul bij Inkomensgrens ‘Lager dan € 51.537’ in;`,
+                `de demogegevens [Demo Geregistreerd inkomen](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement). Vul bij ‘Below income threshold for studios’ de waarde ‘yes’ in;`,
                 `om op een atelier te reageren: de demogegevens [Demo CAWA-toets](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/cawaTest) of [Demo CAWA-plustoets](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/cawaPlusTest), met als uitslag ‘Positief’.`
             ],
             credentialSource: `Laad gegevens van`,
@@ -555,6 +555,7 @@ Dit kan worden gebruikt voor:
                 email: `E-mailadres`,
                 phone: `Mobiel telefoonnummer`,
                 income: `Jaarinkomen`,
+                incomeBelow: `Lager dan € 51.537`,
                 incomeYear: `[] (inkomen over [])`,
                 notShared: `Hoeveel u precies verdient, heeft u niet gedeeld. De gemeente weet alleen dat uw inkomen lager is dan de inkomensgrens.`,
                 notStored: `Dit is een demo: de gegevens die u heeft gedeeld worden niet bewaard.`
@@ -585,9 +586,10 @@ Dit kan worden gebruikt voor:
                 heading: `Inkomensgrens niet aangetoond`,
                 body: `Uit de gegevens die u heeft gedeeld blijkt niet dat uw inkomen lager is dan € 51.537.`
             },
+            sharedAbove: `U heeft met Yivi gedeeld dat uw inkomen niet lager is dan € 51.537.`,
             shared: `U heeft met Yivi gedeeld: ‘[]’.`,
             sharedNothing: `U heeft geen inkomensgrens gedeeld.`,
-            demoHint: `Dit is een demo. Wilt u de registratie afronden? Laad dan de demogegevens [Demo Geregistreerd inkomen](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement) opnieuw en vul bij Inkomensgrens ‘Lager dan € 51.537’ in.`,
+            demoHint: `Dit is een demo. Wilt u de registratie afronden? Laad dan de demogegevens [Demo Geregistreerd inkomen](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement) opnieuw en vul bij ‘Below income threshold for studios’ de waarde ‘yes’ in.`,
             button: `Probeer het opnieuw`
         },
         manual: {
