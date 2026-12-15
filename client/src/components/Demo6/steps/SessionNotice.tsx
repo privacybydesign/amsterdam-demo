@@ -6,7 +6,7 @@ import { Notice } from '../types';
 interface IProps {
     notice: Notice;
     /** What the user was doing when the Yivi session failed. */
-    context: 'registration' | 'response';
+    context: 'registration' | 'response' | 'login' | 'income';
 }
 
 // Tells the user that the last Yivi session did not result in shared details.
@@ -31,11 +31,11 @@ const SessionNotice: React.FC<IProps> = ({ notice, context }) => {
                 <Alert
                     className="ams-mb-l"
                     data-testid="errorAlert"
-                    heading={context === 'registration' ? error.registrationHeading : error.responseHeading}
+                    heading={error[`${context}Heading`]}
                     headingLevel={2}
                     severity="error"
                 >
-                    <Paragraph>{context === 'registration' ? error.registrationIntro : error.responseIntro}</Paragraph>
+                    <Paragraph>{error[`${context}Intro`]}</Paragraph>
                     <UnorderedList>
                         {error.causes.map(cause => (
                             <UnorderedList.Item key={cause}>{cause}</UnorderedList.Item>

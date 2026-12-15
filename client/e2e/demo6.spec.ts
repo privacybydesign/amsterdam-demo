@@ -21,6 +21,15 @@ const registration: Disclosed = [
     ]
 ];
 
+const emailAddress: Disclosed = [[attribute('pbdf.sidn-pbdf.email.email', 'vincent@example.com')]];
+
+const incomeStatement: Disclosed = [
+    [
+        attribute('irma-demo.amsterdam.incomeStatement.incomeThreshold', 'yes'),
+        attribute('irma-demo.amsterdam.incomeStatement.year', '2025')
+    ]
+];
+
 const cawaPlusTest: Disclosed = [
     [
         attribute('irma-demo.amsterdam.cawaPlusTest.result', 'Positief'),
@@ -105,10 +114,88 @@ test('registering with Yivi and responding to an atelier', async ({ page }) => {
     await mockYiviSession(page, 'demos/demo6/cawa-plus', cawaPlusTest);
     await page.getByRole('button', { name: 'Betaal inschrijfkosten' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Reageren op een atelier' })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${DEMO_PATH}/aanbod$`));
+    // The registration is an account now: the header shows who is logged in.
+    await expect(page.getByTestId('accountLink')).toHaveText('vincent@example.com');
 
     await page.getByTestId('respondButton-cawaPlus').click();
     await expect(page.getByRole('heading', { name: 'Reactie ontvangen' })).toBeVisible();
     await expect(page.getByTestId('testStatus')).toContainText('Aangetoond, geldig tot en met 31 maart 2029');
+
+    expect(errors, errors.join('\n')).toHaveLength(0);
+});
+
+test('logging in with Yivi, having the income tested and logging out', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await mockYiviSession(page, 'demos/demo6/login', emailAddress);
+    // Loaded directly: the scripts and styles must be found from a page below the path of the demo.
+    await page.goto(`${DEMO_PATH}/inloggen`);
+
+    const title = page.getByRole('heading', { level: 1, name: 'Welkom bij Ateliers en Broedplaatsen' });
+    await expect(title).toBeVisible();
+    await expect(title).toHaveCSS('font-family', /Amsterdam Sans/);
+
+    await page.getByRole('button', { name: 'Log in met Yivi' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Maak uzelf bekend' });
+    await expect(dialog.locator('.yivi-web-qr-code svg')).toBeVisible();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Mijn portfolio' })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${DEMO_PATH}/portfolio$`));
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('accountLink')).toHaveText('vincent@example.com');
+    await expect(page.getByTestId('testStatus')).toContainText('Inkomenstoets');
+    await expect(page.getByTestId('testStatus')).toContainText('Nog niet aangetoond');
+
+    // The income is tested from the portfolio, with the threshold only.
+    await page.unrouteAll({ behavior: 'wait' });
+    await mockYiviSession(page, 'demos/demo6/income', incomeStatement);
+    await page.getByRole('button', { name: 'Toets inkomen met Yivi' }).click();
+    await expect(page.getByRole('heading', { name: 'Uw inkomen is getoetst' })).toBeVisible();
+
+    // With a tested income the ateliers can be responded to.
+    await page.getByRole('link', { name: 'Bekijk het aanbod' }).click();
+    await expect(page).toHaveURL(new RegExp(`${DEMO_PATH}/aanbod$`));
+    await expect(page.getByTestId('respondButton-cawa')).toBeVisible();
+
+    await page.getByTestId('logOutButton').click();
+    await expect(page).toHaveURL(new RegExp(`${DEMO_PATH}/inloggen$`));
+    await expect(page.getByTestId('accountLink')).toHaveCount(0);
+
+    expect(errors, errors.join('\n')).toHaveLength(0);
+});
+
+test('the portfolio and the offer of demo 6 need a login', async ({ page }) => {
+    for (const path of ['portfolio', 'aanbod']) {
+        await page.goto(`${DEMO_PATH}/${path}`);
+
+        await expect(page).toHaveURL(new RegExp(`${DEMO_PATH}/inloggen$`));
+        await expect(page.getByRole('button', { name: 'Log in met Yivi' })).toBeVisible();
+    }
+});
+
+test('demo 6 explains what Yivi is', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+
+    await page.goto(DEMO_PATH);
+    await page.getByRole('link', { name: 'Wat is Yivi?' }).click();
+
+    await expect(page).toHaveURL(new RegExp(`${DEMO_PATH}/wat-is-yivi$`));
+    await expect(
+        page.getByRole('heading', { level: 1, name: 'Yivi: alleen de gegevens delen die nodig zijn' })
+    ).toBeVisible();
+
+    // The page also loads on its own, including its photo.
+    await page.reload();
+    const photo = page.getByRole('img', { name: /scant met de Yivi-app/ });
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByRole('heading', { level: 2, name: 'Verschillen tussen Yivi en DigiD' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Terug' }).click();
+    await expect(page).toHaveURL(new RegExp(`${DEMO_PATH}$`));
 
     expect(errors, errors.join('\n')).toHaveLength(0);
 });

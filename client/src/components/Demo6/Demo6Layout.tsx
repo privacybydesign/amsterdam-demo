@@ -1,7 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
     Grid,
     Heading,
+    LinkList,
     Page,
     PageFooter,
     PageHeader,
@@ -15,19 +17,31 @@ import '@amsterdam/design-system-css/dist/index.css';
 import './Demo6.css';
 import { Language, useContent, useCurrentLanguage, useSwichLanguage } from '@services/ContentProvider';
 import { isInternalLink, LinkButton, RouterLink } from './InlineText';
+import { demo6Paths } from './paths';
+import { IAccount } from './types';
 
 export const MAIN_ID = 'inhoud';
 
 interface IProps {
     children?: React.ReactNode;
+    /** Set when the user is logged in: the header then shows the menu of the account. */
+    account: IAccount | null;
+    onLogOut: () => void;
 }
 
 // The page chrome of demo 6: header, main area and footer of the Amsterdam Design System.
-const Demo6Layout: React.FC<IProps> = ({ children }) => {
+const Demo6Layout: React.FC<IProps> = ({ children, account, onLogOut }) => {
     const content = useContent();
     const language = useCurrentLanguage();
     const switchLanguage = useSwichLanguage();
     const { menu, footer } = content.demo6;
+    const { pathname } = useLocation();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    // Following a link in the menu closes it.
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [pathname]);
 
     useEffect(() => {
         const previousTitle = document.title;
@@ -51,6 +65,34 @@ const Demo6Layout: React.FC<IProps> = ({ children }) => {
                 logoLinkComponent={RouterLink}
                 logoLinkTitle={menu.logoLinkTitle}
                 menuItems={[
+                    ...(account
+                        ? [
+                              <PageHeader.MenuLink
+                                  data-testid="accountLink"
+                                  href={demo6Paths.portfolio}
+                                  key="portfolio"
+                                  linkComponent={RouterLink}
+                              >
+                                  <span className="demo6-account-name">{account.email || menu.portfolio}</span>
+                              </PageHeader.MenuLink>,
+                              <PageHeader.MenuLink
+                                  data-testid="offerLink"
+                                  href={demo6Paths.offer}
+                                  key="offer"
+                                  linkComponent={RouterLink}
+                              >
+                                  {menu.offer}
+                              </PageHeader.MenuLink>,
+                              <PageHeader.MenuLink
+                                  data-testid="logOutButton"
+                                  key="logOut"
+                                  linkComponent={LinkButton}
+                                  onClick={onLogOut}
+                              >
+                                  {menu.logOut}
+                              </PageHeader.MenuLink>
+                          ]
+                        : []),
                     <PageHeader.MenuLink fixed href="/" key="demos" linkComponent={RouterLink}>
                         {menu.allDemos}
                     </PageHeader.MenuLink>,
@@ -65,8 +107,33 @@ const Demo6Layout: React.FC<IProps> = ({ children }) => {
                         {menu.switchLanguage}
                     </PageHeader.MenuLink>
                 ]}
+                menuButtonText={menu.button}
+                menuButtonTextForHide={menu.hide}
+                menuButtonTextForShow={menu.show}
                 navigationLabel={menu.navigationLabel}
-            />
+                noMenuButtonOnWideWindow
+                onOpenChange={setMenuOpen}
+                open={menuOpen}
+            >
+                {/* A narrow window has no room for the menu of the account in the header itself. */}
+                {account && (
+                    <Grid paddingBottom="large">
+                        <PageHeader.GridCellNarrowWindowOnly span="all">
+                            <LinkList>
+                                <LinkList.Link href={demo6Paths.portfolio} linkComponent={RouterLink}>
+                                    <span className="demo6-account-name">{account.email || menu.portfolio}</span>
+                                </LinkList.Link>
+                                <LinkList.Link href={demo6Paths.offer} linkComponent={RouterLink}>
+                                    {menu.offer}
+                                </LinkList.Link>
+                                <LinkList.Link linkComponent={LinkButton} onClick={onLogOut}>
+                                    {menu.logOut}
+                                </LinkList.Link>
+                            </LinkList>
+                        </PageHeader.GridCellNarrowWindowOnly>
+                    </Grid>
+                )}
+            </PageHeader>
             <main id={MAIN_ID}>{children}</main>
             <PageFooter>
                 <PageFooter.Spotlight>

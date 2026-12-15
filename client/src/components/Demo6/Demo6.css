@@ -29,6 +29,14 @@
     inline-size: auto;
 }
 
+/* The Yivi logo next to the button that starts a session. */
+.demo6-yivi-button-bar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ams-space-m);
+}
+
 /* The element in which yivi-web renders the QR code (or, on a phone, the button that opens the app). */
 .demo6-yivi-qr {
     align-items: center;
@@ -49,4 +57,61 @@
 
 .demo6-status-icon {
     vertical-align: middle;
+}
+
+/* The photo on the "Wat is Yivi?" page lies half over the coloured band below it. */
+.demo6-what-is-yivi-hero .ams-image {
+    position: relative;
+    z-index: 1;
+}
+
+.demo6-what-is-yivi-hero .ams-spotlight {
+    margin-block-start: -12rem;
+    padding-block-start: calc(12rem + var(--ams-space-2xl));
+}
+
+@media screen and (max-width: 37.5rem) {
+    .demo6-what-is-yivi-hero .ams-spotlight {
+        margin-block-start: -4rem;
+        padding-block-start: calc(4rem + var(--ams-space-xl));
+    }
+}
+
+.demo6-what-is-yivi-content .ams-unordered-list {
+    --ams-unordered-list-font-size: var(--ams-paragraph-large-font-size);
+    --ams-unordered-list-line-height: var(--ams-paragraph-large-line-height);
+}
+
+/* A part of the portfolio that is still empty. It is not a control in the demo. */
+.demo6-portfolio-placeholder {
+    align-items: center;
+    border: 2px dashed var(--ams-color-interactive-disabled);
+    color: var(--ams-color-text-secondary);
+    display: flex;
+    font-family: var(--ams-typography-font-family);
+    font-size: var(--ams-paragraph-font-size);
+    justify-content: center;
+    margin-block-end: var(--ams-space-m);
+    min-block-size: 8rem;
+    padding: var(--ams-space-l);
+}
+
+/* The icon of the design system aligns itself with the baseline of the text next to it. */
+.demo6-portfolio-placeholder-label {
+    align-items: baseline;
+    display: inline-flex;
+    gap: var(--ams-space-s);
+}
+
+/* The e-mail address of the account. A very long one is cut off in the header and
+   wraps in the menu of a narrow window, so it never pushes the page wider. */
+.ams-page-header__menu-link .demo6-account-name {
+    max-inline-size: 20rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ams-link-list__link .demo6-account-name {
+    overflow-wrap: anywhere;
 }
