@@ -454,7 +454,13 @@ Dit kan worden gebruikt voor:
             navigationLabel: `Hoofdmenu`,
             logoLinkTitle: `Ga naar het overzicht van de Yivi-demo’s`,
             allDemos: `Alle demo’s`,
-            switchLanguage: `English`
+            switchLanguage: `English`,
+            portfolio: `Mijn portfolio`,
+            offer: `Aanbod`,
+            logOut: `Log uit`,
+            button: `Menu`,
+            show: `Laat navigatiemenu zien`,
+            hide: `Verberg navigatiemenu`
         },
         demoAlert: {
             heading: `Dit is een demo`,
@@ -508,7 +514,7 @@ Dit kan worden gebruikt voor:
                 body: `Gebruik de Yivi-app en deel de gevraagde gegevens. Wij hoeven uw gegevens dan niet meer te controleren. U kunt gelijk reageren op ateliers.`,
                 minimisation: `U deelt niet uw inkomen, alleen dat het lager is dan € 51.537.`,
                 button: `Vul gegevens in via Yivi`,
-                noYivi: `Heeft u nog geen Yivi? Ga naar [Yivi downloaden](https://yivi.app/download) of bekijk de uitleg: [Wat is Yivi?](https://yivi.app)`
+                noYivi: `Heeft u nog geen Yivi? Ga naar [Yivi downloaden](https://yivi.app/download) of bekijk de uitleg: [Wat is Yivi?](/registratie-ateliers-en-broedplaatsen/wat-is-yivi)`
             },
             optionManual: {
                 heading: `Optie 2: Gegevens zelf invullen`,
@@ -527,6 +533,8 @@ Dit kan worden gebruikt voor:
             scan: `Scan de QR-code hieronder met uw Yivi-app.`,
             openApp: `Open uw Yivi-app met de knop hieronder.`,
             shareRegistration: `Kies in uw Yivi-app of u de gevraagde gegevens wilt doorgeven voor een registratie voor Ateliers en Broedplaatsen.`,
+            shareLogin: `Kies in uw Yivi-app of u uw e-mailadres wilt doorgeven om in te loggen bij Ateliers en Broedplaatsen.`,
+            shareIncome: `Kies in uw Yivi-app of u wilt doorgeven dat uw inkomen onder de inkomensgrens ligt.`,
             shareTest: `Kies in uw Yivi-app of u uw toetsuitslag wilt doorgeven om op dit atelier te reageren.`,
             close: `Sluiten`,
             cancel: `Annuleren`
@@ -540,6 +548,10 @@ Dit kan worden gebruikt voor:
             registrationIntro: `De registratie is niet gelukt. Dit kan door verschillende oorzaken komen:`,
             responseHeading: `Reageren niet gelukt`,
             responseIntro: `Het reageren op dit atelier is niet gelukt. Dit kan door verschillende oorzaken komen:`,
+            loginHeading: `Inloggen niet gelukt`,
+            loginIntro: `Het inloggen met Yivi is niet gelukt. Dit kan door verschillende oorzaken komen:`,
+            incomeHeading: `Inkomenstoets niet gelukt`,
+            incomeIntro: `Het toetsen van uw inkomen is niet gelukt. Dit kan door verschillende oorzaken komen:`,
             causes: [`De netwerkverbinding is tijdelijk verbroken.`, `De applicatie is tijdelijk niet beschikbaar.`],
             outro: `U kunt proberen uw gegevens opnieuw te verzenden. Blijft het probleem bestaan? Neem dan contact op met Ateliers en Broedplaatsen.`
         },
@@ -625,12 +637,110 @@ Dit kan worden gebruikt voor:
             notStored: `Dit is een demo: er is geen registratie verstuurd.`,
             button: `Probeer het met Yivi`
         },
+        login: {
+            title: `Welkom bij Ateliers en Broedplaatsen`,
+            heading: `Inloggen`,
+            intro: `Log in om toegang te krijgen tot uw portfolio.`,
+            yivi: {
+                heading: `Inloggen met Yivi`,
+                body: `Gebruik uw Yivi-app om in te loggen. U deelt alleen uw e-mailadres.`,
+                button: `Log in met Yivi`
+            },
+            email: {
+                heading: `Inloggen met e-mailadres`,
+                body: `Log in met uw e-mailadres en wachtwoord en uw authenticatie-app.`,
+                button: `Log in met e-mailadres`,
+                notInDemo: {
+                    heading: `Niet in deze demo`,
+                    body: `Inloggen met e-mailadres en wachtwoord is geen onderdeel van deze demo. Gebruik Yivi.`
+                }
+            },
+            register: {
+                heading: `Registreren`,
+                body: `Heeft u nog geen account? Registreer u dan eerst.`,
+                link: `Registratie Ateliers en Broedplaatsen`
+            }
+        },
+        portfolio: {
+            title: `Mijn portfolio`,
+            breadcrumb: {
+                label: `Kruimelpad`,
+                home: `Home`
+            },
+            intro: `Dit is uw portfolio waarin u uw artistieke kwaliteiten en ambities kunt laten zien.`,
+            create: {
+                heading: `Creëer uw portfolio`,
+                body: `Laat uw werk zien in uw portfolio. Voeg uw kunstwerken, cv en erkenningen toe en geef inzicht in uw artistieke ambities.`,
+                demoNote: `In deze demo kunt u uw portfolio niet vullen.`
+            },
+            income: {
+                todo: {
+                    heading: `Laat uw inkomen toetsen`,
+                    body: `Uw verzamelinkomen is nog niet getoetst. Zonder inkomenstoets kunt u niet reageren op ateliers en komt u niet in aanmerking voor een contractvernieuwing.`,
+                    yivi: `Met Yivi toont u aan dat uw inkomen lager is dan € 51.537. Hoeveel u precies verdient, deelt u niet.`,
+                    button: `Toets inkomen met Yivi`,
+                    retry: `Toets inkomen opnieuw`
+                },
+                done: {
+                    heading: `Uw inkomen is getoetst`,
+                    body: `Uw inkomen is lager dan € 51.537. U kunt reageren op ateliers.`,
+                    link: `Bekijk het aanbod`
+                }
+            },
+            status: {
+                profile: `Status profiel`,
+                empty: `Nog niet gevuld`,
+                tests: `Status toetsing`
+            },
+            sections: {
+                featured: `Uitgelicht kunstwerk`,
+                ambitions: `Artistieke ambities`,
+                productions: `Producties en presentaties`,
+                cv: `Kunstgerelateerd cv`,
+                recognitions: `Erkenningen`,
+                attachment: `Extra bijlage`
+            },
+            add: `Voeg toe`,
+            addOf: `([] van [])`
+        },
+        whatIsYivi: {
+            back: `Terug`,
+            title: `Yivi: alleen de gegevens delen die nodig zijn`,
+            imageAlt: `Iemand scant met de Yivi-app op een telefoon een QR-code op het scherm van een laptop.`,
+            intro: `Als u online iets wilt regelen met de gemeente moet u vaak inloggen met DigiD. Dan geeft u allerlei persoonlijke gegevens mee om te bewijzen wie u bent. Dat is niet altijd nodig. De gemeente Amsterdam vindt het belangrijk dat u bij inloggen zoveel mogelijk uw privacy beschermt. Dit kan met Yivi. Een app waarmee u alleen gegevens deelt die echt nodig zijn.`,
+            what: {
+                heading: `Wat is Yivi?`,
+                body: [
+                    `Yivi is een app die u op uw mobiele telefoon kunt installeren. Met Yivi kunt u bewijzen wie u bent, zonder dat u onnodige gegevens over uzelf deelt. U ziet altijd wat een organisatie van u wil weten. Soms is het voldoende om aan te tonen dat u in Amsterdam woont of werkt. Bijvoorbeeld als u kunt meebeslissen over de stad. In andere gevallen zijn meer persoonsgegevens nodig, zoals burgerservicenummer of geboortedatum. Uw gegevens staan veilig achter een pincode op uw mobiel en alléén op uw mobiel.`,
+                    `Yivi is ontwikkeld door de Stichting Privacy by Design. Bekijk de animatie en ontdek hoe u met Yivi uw privacy beschermt.`
+                ],
+                video: `Bekijk de animatie over Yivi op Vimeo`,
+                videoUrl: `https://vimeo.com/810896583/8f7e5cafe4`
+            },
+            differences: {
+                heading: `Verschillen tussen Yivi en DigiD`,
+                intro: `Dit zijn de belangrijkste verschillen:`,
+                items: [
+                    `Met Yivi ziet u welke gegevens van u gevraagd worden als u inlogt. Met DigiD ziet u dit niet.`,
+                    `Met Yivi kunt u verschillende gegevens delen zoals uw e-mailadres of woonadres en als dat nodig is uw burgerservicenummer. Dit is anders dan met DigiD: met DigiD deelt u altijd uw burgerservicenummer.`,
+                    `Uw gegevens zijn alleen opgeslagen op uw telefoon.`
+                ]
+            },
+            more: {
+                heading: `Wilt u meer weten over Yivi?`,
+                body: `Ga [naar de website van Yivi](https://yivi.app/).`
+            }
+        },
         offer: {
             title: `Reageren op een atelier`,
             demoNote: {
                 heading: `Dit is een demo`,
-                afterPayment: `U heeft niets betaald en u bent niet echt ingelogd. Zo ziet het eruit als u een account heeft.`,
-                afterLogin: `U bent niet echt ingelogd. Zo ziet het eruit als u een account heeft.`
+                afterPayment: `U heeft niets betaald. U bent nu ingelogd met het e-mailadres uit uw registratie.`
+            },
+            incomeRequired: {
+                heading: `Inkomen nog niet getoetst`,
+                body: `Zonder inkomenstoets kunt u niet reageren op ateliers.`,
+                link: `Laat uw inkomen toetsen in uw portfolio`
             },
             intro: `Het aanbod van atelierruimte vindt u op Makelpunt. Voor elk atelier geldt een toets. Met Yivi toont u aan dat u positief bent getoetst. U hoeft dan geen bewijs op te sturen.`,
             status: {

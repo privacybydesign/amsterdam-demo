@@ -6,6 +6,8 @@ import { demoCredentials as demo4Credentials } from '@api/demo4';
 import { demoCredentials as demo5Credentials } from '@api/demo5';
 import {
     registrationCredentials as demo6RegistrationCredentials,
+    loginCredentials as demo6LoginCredentials,
+    incomeCredentials as demo6IncomeCredentials,
     cawaCredentials as demo6CawaCredentials,
     cawaPlusCredentials as demo6CawaPlusCredentials
 } from '@api/demo6';
@@ -54,6 +56,8 @@ const credentialSets: Array<[string, IDemoCredentials]> = [
     ['demo4', demo4Credentials],
     ['demo5', demo5Credentials],
     ['demo6 (registration)', demo6RegistrationCredentials],
+    ['demo6 (login)', demo6LoginCredentials],
+    ['demo6 (income test)', demo6IncomeCredentials],
     ['demo6 (CAWA test)', demo6CawaCredentials],
     ['demo6 (CAWA plus test)', demo6CawaPlusCredentials]
 ];
@@ -100,21 +104,31 @@ describe('demo credential sets contain no duplicate disclosure options', () => {
                 typeof attribute === 'string' ? { type: attribute } : attribute
             );
 
-        for (const set of [demo6RegistrationCredentials.DEMO, demo6RegistrationCredentials.PRODUCTION]) {
-            const ids = requested(set).map(attribute => attribute.type);
-            expect(ids).toContain('irma-demo.amsterdam.incomeStatement.incomeThreshold');
-            expect(ids).not.toContain('irma-demo.amsterdam.incomeStatement.income');
+        for (const { DEMO, PRODUCTION } of [demo6RegistrationCredentials, demo6IncomeCredentials]) {
+            for (const set of [DEMO, PRODUCTION]) {
+                const ids = requested(set).map(attribute => attribute.type);
+                expect(ids).toContain('irma-demo.amsterdam.incomeStatement.incomeThreshold');
+                expect(ids).not.toContain('irma-demo.amsterdam.incomeStatement.income');
+            }
         }
+    });
+
+    // Logging in must not take more than the user name of the account.
+    it('requests only the e-mail address to log in to demo6', () => {
+        expect(demo6LoginCredentials.DEMO).toEqual([[['irma-demo.sidn-pbdf.email.email']]]);
+        expect(demo6LoginCredentials.PRODUCTION).toEqual([[['pbdf.sidn-pbdf.email.email']]]);
     });
 
     // The threshold is optional in the scheme. Without `notNull` the Yivi app offers an
     // income statement in which it is empty and then fails the session.
     it('only accepts an income statement in demo6 that has the income threshold filled in', () => {
-        for (const set of [demo6RegistrationCredentials.DEMO, demo6RegistrationCredentials.PRODUCTION]) {
-            expect(resolve(set).flat(2)).toContainEqual({
-                type: 'irma-demo.amsterdam.incomeStatement.incomeThreshold',
-                notNull: true
-            });
+        for (const { DEMO, PRODUCTION } of [demo6RegistrationCredentials, demo6IncomeCredentials]) {
+            for (const set of [DEMO, PRODUCTION]) {
+                expect(resolve(set).flat(2)).toContainEqual({
+                    type: 'irma-demo.amsterdam.incomeStatement.incomeThreshold',
+                    notNull: true
+                });
+            }
         }
     });
 });

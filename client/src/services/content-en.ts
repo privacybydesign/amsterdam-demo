@@ -442,7 +442,13 @@ This can be used for:
             navigationLabel: `Main menu`,
             logoLinkTitle: `Go to the overview of the Yivi demos`,
             allDemos: `All demos`,
-            switchLanguage: `Nederlands`
+            switchLanguage: `Nederlands`,
+            portfolio: `My portfolio`,
+            offer: `Available studios`,
+            logOut: `Log out`,
+            button: `Menu`,
+            show: `Show navigation menu`,
+            hide: `Hide navigation menu`
         },
         demoAlert: {
             heading: `This is a demo`,
@@ -496,7 +502,7 @@ This can be used for:
                 body: `Use the Yivi app and share the requested details. We then no longer need to check your details. You can respond to studios straight away.`,
                 minimisation: `You do not share your income, only that it is lower than € 51,537.`,
                 button: `Enter details with Yivi`,
-                noYivi: `Do you not yet have Yivi? Go to [Download Yivi](https://yivi.app/download) or read the explanation: [What is Yivi?](https://yivi.app/en)`
+                noYivi: `Do you not yet have Yivi? Go to [Download Yivi](https://yivi.app/download) or read the explanation: [What is Yivi?](/registratie-ateliers-en-broedplaatsen/wat-is-yivi)`
             },
             optionManual: {
                 heading: `Option 2: Enter details yourself`,
@@ -515,6 +521,8 @@ This can be used for:
             scan: `Scan the QR code below with your Yivi app.`,
             openApp: `Open your Yivi app with the button below.`,
             shareRegistration: `Choose in your Yivi app whether you want to share the requested details for a registration for Studios and Creative Hubs.`,
+            shareLogin: `Choose in your Yivi app whether you want to share your e-mail address to log in to Studios and Creative Hubs.`,
+            shareIncome: `Choose in your Yivi app whether you want to share that your income is below the income threshold.`,
             shareTest: `Choose in your Yivi app whether you want to share your test result to respond to this studio.`,
             close: `Close`,
             cancel: `Cancel`
@@ -528,6 +536,10 @@ This can be used for:
             registrationIntro: `The registration has failed. This can have several causes:`,
             responseHeading: `Responding failed`,
             responseIntro: `Responding to this studio has failed. This can have several causes:`,
+            loginHeading: `Logging in failed`,
+            loginIntro: `Logging in with Yivi has failed. This can have several causes:`,
+            incomeHeading: `Income test failed`,
+            incomeIntro: `Testing your income has failed. This can have several causes:`,
             causes: [`The network connection was temporarily lost.`, `The application is temporarily unavailable.`],
             outro: `You can try to send your details again. Does the problem persist? Then please contact Studios and Creative Hubs.`
         },
@@ -613,12 +625,110 @@ This can be used for:
             notStored: `This is a demo: no registration has been sent.`,
             button: `Try it with Yivi`
         },
+        login: {
+            title: `Welcome to Studios and Creative Hubs`,
+            heading: `Log in`,
+            intro: `Log in to get access to your portfolio.`,
+            yivi: {
+                heading: `Log in with Yivi`,
+                body: `Use your Yivi app to log in. You only share your e-mail address.`,
+                button: `Log in with Yivi`
+            },
+            email: {
+                heading: `Log in with e-mail address`,
+                body: `Log in with your e-mail address and password and your authentication app.`,
+                button: `Log in with e-mail address`,
+                notInDemo: {
+                    heading: `Not in this demo`,
+                    body: `Logging in with e-mail address and password is not part of this demo. Use Yivi.`
+                }
+            },
+            register: {
+                heading: `Register`,
+                body: `Do you not have an account yet? Then register first.`,
+                link: `Registration Studios and Creative Hubs`
+            }
+        },
+        portfolio: {
+            title: `My portfolio`,
+            breadcrumb: {
+                label: `Breadcrumb`,
+                home: `Home`
+            },
+            intro: `This is your portfolio, in which you can show your artistic qualities and ambitions.`,
+            create: {
+                heading: `Create your portfolio`,
+                body: `Show your work in your portfolio. Add your artworks, CV and recognitions and give insight into your artistic ambitions.`,
+                demoNote: `You cannot fill your portfolio in this demo.`
+            },
+            income: {
+                todo: {
+                    heading: `Have your income tested`,
+                    body: `Your income (verzamelinkomen) has not been tested yet. Without an income test you cannot respond to studios and you are not eligible for a contract renewal.`,
+                    yivi: `With Yivi you prove that your income is lower than € 51,537. You do not share how much you earn exactly.`,
+                    button: `Test income with Yivi`,
+                    retry: `Test income again`
+                },
+                done: {
+                    heading: `Your income has been tested`,
+                    body: `Your income is lower than € 51,537. You can respond to studios.`,
+                    link: `View the available studios`
+                }
+            },
+            status: {
+                profile: `Profile status`,
+                empty: `Not filled yet`,
+                tests: `Test status`
+            },
+            sections: {
+                featured: `Featured artwork`,
+                ambitions: `Artistic ambitions`,
+                productions: `Productions and presentations`,
+                cv: `Art-related CV`,
+                recognitions: `Recognitions`,
+                attachment: `Extra attachment`
+            },
+            add: `Add`,
+            addOf: `([] of [])`
+        },
+        whatIsYivi: {
+            back: `Back`,
+            title: `Yivi: only share the details that are needed`,
+            imageAlt: `Someone uses the Yivi app on a phone to scan a QR code on the screen of a laptop.`,
+            intro: `If you want to arrange something online with the municipality, you often have to log in with DigiD. You then share all kinds of personal details to prove who you are. That is not always necessary. The City of Amsterdam finds it important that you protect your privacy as much as possible when logging in. This is possible with Yivi: an app with which you only share the details that are really needed.`,
+            what: {
+                heading: `What is Yivi?`,
+                body: [
+                    `Yivi is an app that you can install on your mobile phone. With Yivi you can prove who you are without sharing unnecessary details about yourself. You always see what an organisation wants to know about you. Sometimes it is enough to show that you live or work in Amsterdam, for example when you can have a say about the city. In other cases more personal details are needed, such as your citizen service number or date of birth. Your details are stored safely behind a PIN on your phone, and only on your phone.`,
+                    `Yivi was developed by the Privacy by Design Foundation. Watch the animation and discover how Yivi protects your privacy.`
+                ],
+                video: `Watch the animation about Yivi on Vimeo`,
+                videoUrl: `https://vimeo.com/810896583/8f7e5cafe4`
+            },
+            differences: {
+                heading: `Differences between Yivi and DigiD`,
+                intro: `These are the most important differences:`,
+                items: [
+                    `With Yivi you see which details are requested from you when you log in. With DigiD you do not see this.`,
+                    `With Yivi you can share different details, such as your e-mail address or home address and, if necessary, your citizen service number. This is different from DigiD: with DigiD you always share your citizen service number.`,
+                    `Your details are only stored on your phone.`
+                ]
+            },
+            more: {
+                heading: `Would you like to know more about Yivi?`,
+                body: `Go [to the Yivi website](https://yivi.app/en).`
+            }
+        },
         offer: {
             title: `Responding to a studio`,
             demoNote: {
                 heading: `This is a demo`,
-                afterPayment: `You have not paid anything and you are not really logged in. This is what it looks like when you have an account.`,
-                afterLogin: `You are not really logged in. This is what it looks like when you have an account.`
+                afterPayment: `You have not paid anything. You are now logged in with the e-mail address from your registration.`
+            },
+            incomeRequired: {
+                heading: `Income not tested yet`,
+                body: `Without an income test you cannot respond to studios.`,
+                link: `Have your income tested in your portfolio`
             },
             intro: `The available studio space is listed on Makelpunt. A test applies to every studio. With Yivi you prove that you have a positive test result. You then do not have to send any proof.`,
             status: {

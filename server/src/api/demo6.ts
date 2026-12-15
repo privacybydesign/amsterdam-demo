@@ -38,6 +38,18 @@ export const registrationCredentials: IDemoCredentials = {
     ]
 };
 
+// Logging in only takes the e-mail address: it is the user name of the account.
+export const loginCredentials: IDemoCredentials = {
+    DEMO: [[['irma-demo.sidn-pbdf.email.email']]],
+    PRODUCTION: [[['pbdf.sidn-pbdf.email.email']]]
+};
+
+// The income test of an existing account: the same threshold as at registration.
+export const incomeCredentials: IDemoCredentials = {
+    DEMO: [[incomeThreshold]],
+    PRODUCTION: [[incomeThreshold]]
+};
+
 const cawaTest = [['irma-demo.amsterdam.cawaTest.result', 'irma-demo.amsterdam.cawaTest.date']];
 const cawaPlusTest = [['irma-demo.amsterdam.cawaPlusTest.result', 'irma-demo.amsterdam.cawaPlusTest.date']];
 
@@ -56,6 +68,16 @@ export default (router: Router) => {
     router.get('/demos/demo6/registration', async (req: Request, res: Response, next: NextFunction) => {
         Logger.info(`Incoming request for demo 6 (registration)`);
         return processDemoRequest(registrationCredentials, req, res, next);
+    });
+
+    router.get('/demos/demo6/login', async (req: Request, res: Response, next: NextFunction) => {
+        Logger.info(`Incoming request for demo 6 (login)`);
+        return processDemoRequest(loginCredentials, req, res, next);
+    });
+
+    router.get('/demos/demo6/income', async (req: Request, res: Response, next: NextFunction) => {
+        Logger.info(`Incoming request for demo 6 (income test)`);
+        return processDemoRequest(incomeCredentials, req, res, next);
     });
 
     router.get('/demos/demo6/cawa', async (req: Request, res: Response, next: NextFunction) => {

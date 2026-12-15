@@ -10,6 +10,7 @@ import IESupport from '@components/IESupport/IESupport';
 import A11Y from '@components/A11Y/A11Y';
 import VotePage from '@pages/Vote';
 import NotFound from '@components/NotFound/NotFound';
+import { DEMO6_PATH } from '@components/Demo6/paths';
 
 // Demo 6 is built with the Amsterdam Design System. It is loaded on demand, so the
 // other pages do not download (or get styled by) the design system.
@@ -21,6 +22,8 @@ interface IRoute {
     component: React.ComponentType;
     /** Rendered on its own, without the asc-ui theme, background and global styles of the other pages. */
     standalone?: boolean;
+    /** The component also handles the pages below its path. */
+    nested?: boolean;
 }
 interface IAppRoutes {
     [key: string]: IRoute;
@@ -33,7 +36,7 @@ const AppRoutes: IAppRoutes = {
     DEMO3: { path: '/inloggen', component: Demo3 },
     DEMO4: { path: '/geveltuin-aanvragen', component: Demo4 },
     DEMO5: { path: '/overlast-melden', component: Demo5 },
-    DEMO6: { path: '/registratie-ateliers-en-broedplaatsen', component: Demo6, standalone: true },
+    DEMO6: { path: DEMO6_PATH, component: Demo6, standalone: true, nested: true },
     COOKIES: { path: '/cookies', component: Cookies },
     IE_SUPPORT: { path: '/ie-support', component: IESupport },
     A11Y: { path: '/toegankelijkheidsverklaring', component: A11Y },

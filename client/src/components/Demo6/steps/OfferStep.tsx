@@ -1,32 +1,25 @@
 import React, { useId } from 'react';
-import {
-    ActionGroup,
-    Alert,
-    Button,
-    DescriptionList,
-    Grid,
-    Heading,
-    Icon,
-    Paragraph,
-    StandaloneLink
-} from '@amsterdam/design-system-react';
-import { CheckMarkCircleFillIcon } from '@amsterdam/design-system-react-icons';
+import { ActionGroup, Alert, Button, Grid, Heading, Paragraph, StandaloneLink } from '@amsterdam/design-system-react';
 import { useContent } from '@services/ContentProvider';
 import { insertInPlaceholders } from '@services/content-helpers';
 import { CawaCheck } from '../cawaTest';
 import { RouterLink } from '../InlineText';
+import { demo6Paths } from '../paths';
 import StepTitle from '../StepTitle';
-import { ITestOutcome, Notice, OfferEntry, TestKind, TestOutcomes } from '../types';
+import { ITestOutcome, Notice, TestKind, TestOutcomes } from '../types';
 import SessionNotice from './SessionNotice';
+import TestStatus, { TEST_KINDS } from './TestStatus';
 
 interface IStudioProps {
     kind: TestKind;
     outcome?: ITestOutcome;
+    /** Responding takes a tested income. */
+    canRespond: boolean;
     onRespond: (kind: TestKind) => void;
 }
 
 // An example atelier from the offer. Responding to it requires a positive test.
-const Studio: React.FC<IStudioProps> = ({ kind, outcome, onRespond }) => {
+const Studio: React.FC<IStudioProps> = ({ kind, outcome, canRespond, onRespond }) => {
     const { studios, result, tests } = useContent().demo6.offer;
     const headingId = useId();
     const testName = tests[kind];
@@ -84,7 +77,7 @@ const Studio: React.FC<IStudioProps> = ({ kind, outcome, onRespond }) => {
             </div>
 
             {/* Once the response is in there is nothing left to do for this atelier. */}
-            {outcome?.check !== CawaCheck.POSITIVE && (
+            {canRespond && outcome?.check !== CawaCheck.POSITIVE && (
                 <div>
                     <Button
                         aria-describedby={headingId}
@@ -100,49 +93,42 @@ const Studio: React.FC<IStudioProps> = ({ kind, outcome, onRespond }) => {
     );
 };
 
-interface IStatusProps {
-    term: string;
-    proven: boolean;
-    validUntil?: string;
-}
-
-const Status: React.FC<IStatusProps> = ({ term, proven, validUntil }) => {
-    const { status } = useContent().demo6.offer;
-    const provenText = validUntil ? insertInPlaceholders(status.provenUntil, validUntil) : status.proven;
-
-    return (
-        <>
-            <DescriptionList.Term>{term}</DescriptionList.Term>
-            <DescriptionList.Description>
-                {proven && <Icon className="demo6-status-icon" svg={CheckMarkCircleFillIcon} />}{' '}
-                {proven ? provenText : status.notProven}
-            </DescriptionList.Description>
-        </>
-    );
-};
-
 interface IProps {
-    entry: OfferEntry;
     notice: Notice;
     tests: TestOutcomes;
+    incomeProven: boolean;
+    /** The user came here from the registration, where the payment is skipped. */
+    paymentSkipped: boolean;
     onRespond: (kind: TestKind) => void;
     onRestart: () => void;
 }
 
-const OfferStep: React.FC<IProps> = ({ entry, notice, tests, onRespond, onRestart }) => {
+const OfferStep: React.FC<IProps> = ({ notice, tests, incomeProven, paymentSkipped, onRespond, onRestart }) => {
     const { offer } = useContent().demo6;
-    const kinds: TestKind[] = ['cawa', 'cawaPlus'];
 
     return (
         <Grid paddingBottom="2x-large" paddingTop="x-large">
             <Grid.Cell span={{ narrow: 4, medium: 8, wide: 8 }}>
                 <div className="ams-prose ams-mb-xl">
                     <StepTitle>{offer.title}</StepTitle>
-                    <Alert data-testid="offerDemoAlert" heading={offer.demoNote.heading} headingLevel={2}>
-                        <Paragraph>
-                            {entry === 'payment' ? offer.demoNote.afterPayment : offer.demoNote.afterLogin}
-                        </Paragraph>
-                    </Alert>
+                    {paymentSkipped && (
+                        <Alert data-testid="offerDemoAlert" heading={offer.demoNote.heading} headingLevel={2}>
+                            <Paragraph>{offer.demoNote.afterPayment}</Paragraph>
+                        </Alert>
+                    )}
+                    {!incomeProven && (
+                        <Alert
+                            data-testid="incomeRequiredAlert"
+                            heading={offer.incomeRequired.heading}
+                            headingLevel={2}
+                            severity="warning"
+                        >
+                            <Paragraph>{offer.incomeRequired.body}</Paragraph>
+                            <StandaloneLink href={demo6Paths.portfolio} linkComponent={RouterLink}>
+                                {offer.incomeRequired.link}
+                            </StandaloneLink>
+                        </Alert>
+                    )}
                     <Paragraph>{offer.intro}</Paragraph>
                 </div>
 
@@ -151,8 +137,14 @@ const OfferStep: React.FC<IProps> = ({ entry, notice, tests, onRespond, onRestar
                 <Heading className="ams-mb-m" level={2}>
                     {offer.studios.heading}
                 </Heading>
-                {kinds.map(kind => (
-                    <Studio key={kind} kind={kind} onRespond={onRespond} outcome={tests[kind]} />
+                {TEST_KINDS.map(kind => (
+                    <Studio
+                        canRespond={incomeProven}
+                        key={kind}
+                        kind={kind}
+                        onRespond={onRespond}
+                        outcome={tests[kind]}
+                    />
                 ))}
 
                 <ActionGroup>
@@ -167,17 +159,7 @@ const OfferStep: React.FC<IProps> = ({ entry, notice, tests, onRespond, onRestar
 
             <Grid.Cell as="aside" className="ams-prose" span={{ narrow: 4, medium: 8, wide: 4 }}>
                 <Heading level={2}>{offer.status.heading}</Heading>
-                <DescriptionList data-testid="testStatus" termsWidth="wide">
-                    <Status proven term={offer.status.income} />
-                    {kinds.map(kind => (
-                        <Status
-                            key={kind}
-                            proven={tests[kind]?.check === CawaCheck.POSITIVE}
-                            term={offer.tests[kind]}
-                            validUntil={tests[kind]?.date}
-                        />
-                    ))}
-                </DescriptionList>
+                <TestStatus incomeProven={incomeProven} tests={tests} />
             </Grid.Cell>
         </Grid>
     );

@@ -65,6 +65,30 @@ describe('demo 6 routes', () => {
         ]);
     });
 
+    it('starts the login session with the e-mail address only', async () => {
+        const response = await request(app).get('/demos/demo6/login').query({ demo: 'true' });
+
+        expect(response.status).toBe(200);
+        expect(requestDisclosureSession).toHaveBeenCalledWith([[['irma-demo.sidn-pbdf.email.email']]]);
+
+        await request(app).get('/demos/demo6/login');
+        expect(requestDisclosureSession).toHaveBeenLastCalledWith([[['pbdf.sidn-pbdf.email.email']]]);
+    });
+
+    it('starts the income test with the income threshold instead of the income', async () => {
+        const response = await request(app).get('/demos/demo6/income');
+
+        expect(response.status).toBe(200);
+        expect(requestDisclosureSession).toHaveBeenCalledWith([
+            [
+                [
+                    { type: 'irma-demo.amsterdam.incomeStatement.incomeThreshold', notNull: true },
+                    'irma-demo.amsterdam.incomeStatement.year'
+                ]
+            ]
+        ]);
+    });
+
     it('starts a session for the CAWA test', async () => {
         const response = await request(app).get('/demos/demo6/cawa');
 

@@ -13,7 +13,8 @@ import {
     UnorderedList
 } from '@amsterdam/design-system-react';
 import { useContent } from '@services/ContentProvider';
-import InlineText, { LinkButton } from '../InlineText';
+import InlineText, { RouterLink } from '../InlineText';
+import { demo6Paths } from '../paths';
 import StepTitle from '../StepTitle';
 import { Notice } from '../types';
 import SessionNotice from './SessionNotice';
@@ -28,7 +29,6 @@ interface IProps {
     onUseDemoCredentialsChange: (useDemoCredentials: boolean) => void;
     onStartYivi: () => void;
     onStartManual: () => void;
-    onLogin: () => void;
 }
 
 const StartStep: React.FC<IProps> = ({
@@ -37,8 +37,7 @@ const StartStep: React.FC<IProps> = ({
     useDemoCredentials,
     onUseDemoCredentialsChange,
     onStartYivi,
-    onStartManual,
-    onLogin
+    onStartManual
 }) => {
     const { demoAlert, start } = useContent().demo6;
     const whySections = [start.why.personal, start.why.contact, start.why.income];
@@ -135,8 +134,7 @@ const StartStep: React.FC<IProps> = ({
             <Grid.Cell as="aside" className="ams-prose" span={{ narrow: 4, medium: 8, wide: 4 }}>
                 <Heading level={2}>{start.login.heading}</Heading>
                 <Paragraph>{start.login.body}</Paragraph>
-                {/* The demo has no accounts: logging in continues to the offer straight away. */}
-                <StandaloneLink data-testid="loginButton" linkComponent={LinkButton} onClick={onLogin}>
+                <StandaloneLink data-testid="loginLink" href={demo6Paths.login} linkComponent={RouterLink}>
                     {start.login.link}
                 </StandaloneLink>
             </Grid.Cell>

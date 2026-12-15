@@ -53,8 +53,8 @@ const App: React.FC<IProps> = () => {
         Object.keys(AppRoutes)
             .filter(key => Boolean(AppRoutes[key].standalone) === standalone)
             .map(key => {
-                const { path, component } = AppRoutes[key];
-                return <Route key={key} path={path} element={React.createElement(component)} />;
+                const { path, component, nested } = AppRoutes[key];
+                return <Route key={key} path={nested ? `${path}/*` : path} element={React.createElement(component)} />;
             });
 
     return (
