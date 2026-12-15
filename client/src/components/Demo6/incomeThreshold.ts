@@ -1,0 +1,25 @@
+// The income statement credential holds a yes/no attribute that says whether the
+// registered income is below the income threshold for ateliers. Only that attribute
+// is disclosed, never the income itself.
+
+export enum IncomeCheck {
+    /** The income is below the threshold. */
+    BELOW_NORM = 'belowNorm',
+    /** The income is not below the threshold. */
+    ABOVE_NORM = 'aboveNorm',
+    /** The attribute is missing or holds something other than yes or no. */
+    NOT_PROVEN = 'notProven'
+}
+
+const YES = ['yes', 'ja'];
+const NO = ['no', 'nee'];
+
+export const checkIncomeThreshold = (value: string | undefined | null): IncomeCheck => {
+    const answer = value?.trim().toLowerCase() ?? '';
+
+    if (YES.includes(answer)) {
+        return IncomeCheck.BELOW_NORM;
+    }
+
+    return NO.includes(answer) ? IncomeCheck.ABOVE_NORM : IncomeCheck.NOT_PROVEN;
+};

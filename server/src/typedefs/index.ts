@@ -3,7 +3,16 @@ export interface ISignatureCredentialSet {
     value?: string | null;
 }
 
-export type CredentialSet = string[] | string[][] | string[][][] | ISignatureCredentialSet[][][];
+// An attribute in a disclosure request: its id, or an object when the request puts a
+// condition on it. `notNull` excludes credentials in which an optional attribute is empty.
+export interface IAttributeRequest {
+    type: string;
+    value?: string | null;
+    notNull?: boolean;
+}
+
+export type CredentialSet =
+    string[] | string[][] | string[][][] | ISignatureCredentialSet[][][] | (string | IAttributeRequest)[][][];
 export type CredentialSetFunction = (...args: any[]) => CredentialSet;
 
 export interface IDemoCredentials {

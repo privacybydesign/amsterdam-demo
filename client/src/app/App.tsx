@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import styled, { createGlobalStyle } from 'styled-components';
-import { Route, Routes } from 'react-router-dom';
+import { Outlet, Route, Routes } from 'react-router-dom';
 import { GlobalStyle, ThemeProvider, themeColor } from '@amsterdam/asc-ui';
 import theme from '@services/theme';
 import usePageViews from '@hooks/usePageViews';
@@ -34,26 +34,40 @@ const AmsterdamSansFont = createGlobalStyle`
     }
 `;
 
+// The asc-ui theme, background and global styles shared by all pages except the
+// standalone ones (see AppRoutes).
+const LegacyLayout: React.FC = () => (
+    <ThemeProvider overrides={theme}>
+        <Bg>
+            <AmsterdamSansFont />
+            <GlobalStyle />
+            <Outlet />
+        </Bg>
+    </ThemeProvider>
+);
+
 const App: React.FC<IProps> = () => {
     usePageViews();
 
+    const routes = (standalone: boolean) =>
+        Object.keys(AppRoutes)
+            .filter(key => Boolean(AppRoutes[key].standalone) === standalone)
+            .map(key => {
+                const { path, component } = AppRoutes[key];
+                return <Route key={key} path={path} element={React.createElement(component)} />;
+            });
+
     return (
-        <ThemeProvider overrides={theme}>
-            <ContentProvider>
-                <Bg>
-                    <UsabillaProvider />
-                    <AmsterdamSansFont />
-                    <GlobalStyle />
-                    <ScrollToTop />
-                    <Routes>
-                        {Object.keys(AppRoutes).map(key => {
-                            const { path, component } = AppRoutes[key];
-                            return <Route key={key} path={path} element={React.createElement(component)} />;
-                        })}
-                    </Routes>
-                </Bg>
-            </ContentProvider>
-        </ThemeProvider>
+        <ContentProvider>
+            <UsabillaProvider />
+            <ScrollToTop />
+            <Suspense fallback={null}>
+                <Routes>
+                    {routes(true)}
+                    <Route element={<LegacyLayout />}>{routes(false)}</Route>
+                </Routes>
+            </Suspense>
+        </ContentProvider>
     );
 };
 

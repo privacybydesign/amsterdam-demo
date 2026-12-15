@@ -13,7 +13,7 @@ const content = {
     },
     home: {
         breadcrumbs: `- [Home](/)`,
-        title: `# Ontdek Yivi via vijf demo’s`,
+        title: `# Ontdek Yivi via zes demo’s`,
         intro: `Yivi is een app waarmee u online kunt aantonen wie u bent. Yivi biedt een nieuwe manier van inloggen, anders dan u kent van bijvoorbeeld DigiD.
 
 Wilt u Yivi uitproberen? Dat kan via verschillende demo’s. U doet de demo's met uw eigen gegevens. De gemeente Amsterdam slaat deze gegevens niet op.
@@ -58,6 +58,10 @@ Wilt u meer weten over Yivi?
         demo5Card: {
             title: `Demo 5: Overlast melden`,
             body: `Doe een melding van overlast en blijf op de hoogte door uw contactgegevens vrij te geven.`
+        },
+        demo6Card: {
+            title: `Demo 6: Registratie Ateliers en Broedplaatsen`,
+            body: `Registreer u voor atelierruimte en toon aan dat uw inkomen onder de inkomensgrens ligt, zonder uw inkomen te delen.`
         },
         sidebar: {
             box: `Eenvoudig en op maat online aantonen wie je bent met Yivi
@@ -440,6 +444,254 @@ Dit kan worden gebruikt voor:
         }
     },
 
+    demo6: {
+        // Demo 6 is built with the Amsterdam Design System. Texts are plain strings;
+        // only [label](url) links are interpreted.
+        pageTitle: `Registratie Ateliers en Broedplaatsen`,
+        brandName: `Ateliers en Broedplaatsen`,
+        skipLink: `Direct naar inhoud`,
+        menu: {
+            navigationLabel: `Hoofdmenu`,
+            logoLinkTitle: `Ga naar het overzicht van de Yivi-demo’s`,
+            allDemos: `Alle demo’s`,
+            switchLanguage: `English`
+        },
+        demoAlert: {
+            heading: `Dit is een demo`,
+            body: `U maakt geen echt account aan en uw gegevens worden niet bewaard. Voor deze demo heeft u in uw Yivi-app nodig:`,
+            requirements: [
+                `uw naam, uw e-mailadres en uw mobiele telefoonnummer;`,
+                `de demogegevens [Demo Geregistreerd inkomen](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement). Vul bij ‘Below income threshold for studios’ de waarde ‘yes’ in;`,
+                `om op een atelier te reageren: de demogegevens [Demo CAWA-toets](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/cawaTest) of [Demo CAWA-plustoets](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/cawaPlusTest), met als uitslag ‘Positief’.`
+            ],
+            credentialSource: `Laad gegevens van`,
+            credentialSourceDemo: `demo`,
+            credentialSourceProduction: `productie`
+        },
+        start: {
+            title: `Registratie Ateliers en Broedplaatsen`,
+            how: {
+                heading: `Hoe kunt u reageren op atelierruimte?`,
+                body: `U heeft een account nodig bij Ateliers en Broedplaatsen. Het account maakt u hier aan. Het aanbod van atelierruimte vindt u op Makelpunt. Er gelden toetsingscriteria om in aanmerking te komen voor atelierruimte.`
+            },
+            costs: {
+                heading: `Kosten`,
+                body: `Een account voor Ateliers en Broedplaatsen kost € 25,00 voor een periode van 5 jaar.`
+            },
+            register: {
+                heading: `Registreren`,
+                body: `Registreer u met uw persoons- en contactgegevens en met een bewijs dat uw jaarinkomen onder de inkomensgrens ligt.`
+            },
+            why: {
+                title: `Waarom worden deze gegevens gevraagd?`,
+                personal: {
+                    heading: `Persoonsgegevens`,
+                    body: [`De gemeente weet dan zeker dat u het bent.`]
+                },
+                contact: {
+                    heading: `Contactgegevens`,
+                    body: [
+                        `Het e-mailadres is uw gebruikersnaam en kan naderhand niet gewijzigd worden.`,
+                        `Uw telefoonnummer gebruiken wij als wij vragen hebben over uw aanvraag.`
+                    ]
+                },
+                income: {
+                    heading: `Jaarinkomen`,
+                    body: [
+                        `Om in aanmerking te komen voor een atelier mag uw inkomen niet hoger zijn dan € 51.537 (prijspeil 2026). Dit toont u aan met uw jaarinkomen volgens de Belastingdienst.`,
+                        `Met Yivi deelt u alleen dat uw inkomen lager is dan deze grens. Hoeveel u precies verdient, deelt u niet.`
+                    ]
+                }
+            },
+            optionYivi: {
+                heading: `Optie 1: Gegevens via Yivi delen`,
+                body: `Gebruik de Yivi-app en deel de gevraagde gegevens. Wij hoeven uw gegevens dan niet meer te controleren. U kunt gelijk reageren op ateliers.`,
+                minimisation: `U deelt niet uw inkomen, alleen dat het lager is dan € 51.537.`,
+                button: `Vul gegevens in via Yivi`,
+                noYivi: `Heeft u nog geen Yivi? Ga naar [Yivi downloaden](https://yivi.app/download) of bekijk de uitleg: [Wat is Yivi?](https://yivi.app)`
+            },
+            optionManual: {
+                heading: `Optie 2: Gegevens zelf invullen`,
+                body: `Vul uw gegevens zelf in. Wij controleren deze eerst. Uw aanvraag wordt binnen 5 werkdagen behandeld. Daarna kunt u reageren op alle ateliers.`,
+                button: `Vul alle gegevens zelf in`
+            },
+            login: {
+                heading: `Inloggen`,
+                body: `Heeft u al een account, log dan in.`,
+                link: `Log in op Ateliers en Broedplaatsen`
+            }
+        },
+        dialog: {
+            heading: `Maak uzelf bekend`,
+            intro: `Doorloop de volgende stappen:`,
+            scan: `Scan de QR-code hieronder met uw Yivi-app.`,
+            openApp: `Open uw Yivi-app met de knop hieronder.`,
+            shareRegistration: `Kies in uw Yivi-app of u de gevraagde gegevens wilt doorgeven voor een registratie voor Ateliers en Broedplaatsen.`,
+            shareTest: `Kies in uw Yivi-app of u uw toetsuitslag wilt doorgeven om op dit atelier te reageren.`,
+            close: `Sluiten`,
+            cancel: `Annuleren`
+        },
+        cancelled: {
+            heading: `Niets doorgegeven`,
+            body: `U heeft uw gegevens niet doorgegeven. U kunt het opnieuw proberen.`
+        },
+        error: {
+            registrationHeading: `Registratie niet gelukt`,
+            registrationIntro: `De registratie is niet gelukt. Dit kan door verschillende oorzaken komen:`,
+            responseHeading: `Reageren niet gelukt`,
+            responseIntro: `Het reageren op dit atelier is niet gelukt. Dit kan door verschillende oorzaken komen:`,
+            causes: [`De netwerkverbinding is tijdelijk verbroken.`, `De applicatie is tijdelijk niet beschikbaar.`],
+            outro: `U kunt proberen uw gegevens opnieuw te verzenden. Blijft het probleem bestaan? Neem dan contact op met Ateliers en Broedplaatsen.`
+        },
+        confirmation: {
+            title: `Bevestiging`,
+            alert: {
+                heading: `Registratie ontvangen`,
+                body: `Uw aanvraag voor toegang tot Ateliers en Broedplaatsen is toegekend. Uw inkomen voldoet aan de voorwaarden. Na betaling van de inschrijfkosten kunt u direct inloggen.`
+            },
+            shared: {
+                heading: `Deze gegevens heeft u gedeeld`,
+                name: `Naam`,
+                email: `E-mailadres`,
+                phone: `Mobiel telefoonnummer`,
+                income: `Jaarinkomen`,
+                incomeBelow: `Lager dan € 51.537`,
+                incomeYear: `[] (inkomen over [])`,
+                notShared: `Hoeveel u precies verdient, heeft u niet gedeeld. De gemeente weet alleen dat uw inkomen lager is dan de inkomensgrens.`,
+                notStored: `Dit is een demo: de gegevens die u heeft gedeeld worden niet bewaard.`
+            },
+            payment: {
+                heading: `Toegang na betaling`,
+                body: `U kunt Ateliers en Broedplaatsen gebruiken als u de inschrijfkosten heeft betaald. De inschrijfkosten zijn € 25 en gelden voor 5 jaar. Dit doet u als volgt:`,
+                steps: [
+                    `U betaalt de inschrijfkosten via iDEAL of creditcard. U kunt de betaling gelijk doen door te kiezen voor ‘Betaal inschrijfkosten’.`,
+                    `De betaling wordt verwerkt door onze betaalprovider.`,
+                    `Na betaling kunt u direct inloggen en reageren op het aanbod.`
+                ],
+                warning: `Let op: als u de inschrijfkosten niet betaalt, worden uw gegevens meteen verwijderd.`,
+                button: `Betaal inschrijfkosten`,
+                demoNote: `In deze demo betaalt u niets. U gaat direct door naar het aanbod.`
+            }
+        },
+        incomeCheck: {
+            title: `Inkomenstoets`,
+            tooHigh: {
+                heading: `Verzamelinkomen hoger dan de norm`,
+                studiosHeading: `Ateliers`,
+                studiosBody: `Voor de ateliers mag het verzamelinkomen niet hoger zijn dan € 51.537. Is uw inkomen over het afgelopen jaar hoger dan € 51.537? Dan mag u het inkomen over de drie voorgaande jaren middelen. U voldoet aan de inkomenseis als uw gemiddelde inkomen over de afgelopen drie jaar lager is dan € 51.537.`,
+                housingHeading: `Atelierwoningen`,
+                housingBody: `Atelierwoningen worden passend toegewezen.`
+            },
+            notProven: {
+                heading: `Inkomensgrens niet aangetoond`,
+                body: `Uit de gegevens die u heeft gedeeld blijkt niet dat uw inkomen lager is dan € 51.537.`
+            },
+            sharedAbove: `U heeft met Yivi gedeeld dat uw inkomen niet lager is dan € 51.537.`,
+            shared: `U heeft met Yivi gedeeld: ‘[]’.`,
+            sharedNothing: `U heeft geen inkomensgrens gedeeld.`,
+            demoHint: `Dit is een demo. Wilt u de registratie afronden? Laad dan de demogegevens [Demo Geregistreerd inkomen](https://portal.yivi.app/attribute-index/credentials/demo/amsterdam/incomeStatement) opnieuw en vul bij ‘Below income threshold for studios’ de waarde ‘yes’ in.`,
+            button: `Probeer het opnieuw`
+        },
+        manual: {
+            title: `Inkomenstoets`,
+            demoNote: {
+                heading: `Dit is een demo`,
+                body: `In deze demo slaan we het invullen van uw persoons- en contactgegevens over. U vult alleen de inkomenstoets in.`
+            },
+            income: {
+                heading: `Verzamelinkomen`,
+                body: `U kunt gebruikmaken van ateliers als uw verzamelinkomen lager is dan de norm: € 51.537 (prijspeil 2026). U kunt dit na afloop van de registratie aantonen met een inkomensverklaring van de Belastingdienst.`,
+                legend: `Is uw verzamelinkomen lager of hoger dan de norm?`,
+                lower: `Mijn verzamelinkomen is lager dan de norm`,
+                higher: `Mijn verzamelinkomen is hoger dan de norm`,
+                required: `Kies of uw verzamelinkomen lager of hoger is dan de norm.`
+            },
+            submit: `Verstuur registratie`,
+            back: `Terug`
+        },
+        manualDone: {
+            title: `Bevestiging`,
+            alert: {
+                heading: `Registratie ontvangen`,
+                body: `Wij controleren uw gegevens eerst. Uw aanvraag wordt binnen 5 werkdagen behandeld. Daarna kunt u reageren op alle ateliers.`
+            },
+            difference: {
+                heading: `Wat is het verschil met Yivi?`,
+                items: [
+                    `U stuurt nog een inkomensverklaring van de Belastingdienst op. Daarop staat uw volledige inkomen. Met Yivi deelt u alleen dat uw inkomen lager is dan de inkomensgrens.`,
+                    `Een medewerker controleert uw gegevens. Dat duurt maximaal 5 werkdagen. Met Yivi staat direct vast dat uw gegevens kloppen en kunt u gelijk reageren op ateliers.`
+                ]
+            },
+            notStored: `Dit is een demo: er is geen registratie verstuurd.`,
+            button: `Probeer het met Yivi`
+        },
+        offer: {
+            title: `Reageren op een atelier`,
+            demoNote: {
+                heading: `Dit is een demo`,
+                afterPayment: `U heeft niets betaald en u bent niet echt ingelogd. Zo ziet het eruit als u een account heeft.`,
+                afterLogin: `U bent niet echt ingelogd. Zo ziet het eruit als u een account heeft.`
+            },
+            intro: `Het aanbod van atelierruimte vindt u op Makelpunt. Voor elk atelier geldt een toets. Met Yivi toont u aan dat u positief bent getoetst. U hoeft dan geen bewijs op te sturen.`,
+            status: {
+                heading: `Status toetsing`,
+                income: `Inkomenstoets`,
+                proven: `Aangetoond`,
+                provenUntil: `Aangetoond, geldig tot en met []`,
+                notProven: `Nog niet aangetoond`
+            },
+            tests: {
+                cawa: `CAWA-toets`,
+                cawaPlus: `CAWA-plustoets`
+            },
+            studios: {
+                heading: `Voorbeelden uit het aanbod`,
+                cawa: {
+                    heading: `Atelier in een broedplaats`,
+                    requirement: `Voor dit atelier moet u voldoen aan de CAWA-toets.`
+                },
+                cawaPlus: {
+                    heading: `Atelier van de gemeente Amsterdam`,
+                    requirement: `Voor dit atelier moet u voldoen aan de CAWA-plustoets.`
+                },
+                portfolio: `Zorg ervoor dat uw portfolio actueel is voordat u reageert.`,
+                button: `Reageer op dit atelier`
+            },
+            result: {
+                success: {
+                    heading: `Reactie ontvangen`,
+                    body: `U heeft aangetoond dat u positief bent getoetst voor de [].`,
+                    validUntil: `Deze toets is geldig tot en met [].`,
+                    notSent: `Dit is een demo: uw reactie is niet verstuurd.`
+                },
+                negative: {
+                    heading: `Reageren niet mogelijk`,
+                    body: `Uw uitslag voor de [] is ‘[]’. Voor dit atelier heeft u een positieve uitslag nodig.`,
+                    bodyNoResult: `U heeft geen uitslag voor de [] gedeeld. Voor dit atelier heeft u een positieve uitslag nodig.`
+                },
+                expired: {
+                    heading: `Toets niet meer geldig`,
+                    body: `Uw [] was geldig tot en met []. Voor dit atelier heeft u een geldige toets nodig.`
+                }
+            },
+            restart: `Begin opnieuw`,
+            otherDemos: `Probeer de andere demo’s`
+        },
+        footer: {
+            contactHeading: `Contact`,
+            contactBody: `Hebt u een vraag en kunt u het antwoord niet vinden op deze website? Neem dan contact op met Ateliers en Broedplaatsen.`,
+            contactLink: `Contactgegevens en openingstijden`,
+            contactUrl: `https://www.amsterdam.nl/contact/`,
+            menuHeading: `Over deze website`,
+            menu: [
+                { label: `Over deze site`, href: `https://www.amsterdam.nl/overdezesite/` },
+                { label: `Privacy`, href: `https://www.amsterdam.nl/privacy/` },
+                { label: `Toegankelijkheid`, href: `/toegankelijkheidsverklaring` },
+                { label: `Cookies op deze site`, href: `/cookies` }
+            ]
+        }
+    },
+
     showQrOnMobile: {
         label: `Heeft u Yivi op een ander apparaat?`,
         link: `Toon QR-code`
@@ -545,6 +797,9 @@ Deze verklaring is gebaseerd op de [Toegankelijkheidcheck 'Probeer Yivi uit'](/a
         demo5: {
             header: { src: 'overlast-melden-straatafval', alt: 'Foto van straatafval' },
             headerResult: { src: 'overlast-melden-bloembakken', alt: 'Foto van ondergrondse afvalbakken' }
+        },
+        demo6: {
+            header: { src: 'wijken/westelijk-havengebied', alt: 'Foto van een kunstwerk in de openbare ruimte' }
         }
     },
 
