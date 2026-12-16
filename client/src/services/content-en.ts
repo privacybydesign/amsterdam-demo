@@ -547,7 +547,7 @@ This can be used for:
             title: `Confirmation`,
             alert: {
                 heading: `Registration received`,
-                body: `Your application for access to Studios and Creative Hubs has been granted. Your income meets the conditions. After paying the registration fee you can log in straight away.`
+                body: `Your application for access to Studios and Creative Hubs has been granted. Your income meets the conditions. That completes your income test, which is valid for a year. After paying the registration fee you can log in straight away.`
             },
             shared: {
                 heading: `You have shared these details`,
@@ -664,14 +664,15 @@ This can be used for:
             income: {
                 todo: {
                     heading: `Have your income tested`,
-                    body: `Your income (verzamelinkomen) has not been tested yet. Without an income test you cannot respond to studios and you are not eligible for a contract renewal.`,
+                    body: `You do not have a valid income test. An income test is valid for a year; after that you prove your income again. Without a valid income test you cannot respond to studios and you are not eligible for a contract renewal.`,
                     yivi: `With Yivi you prove that your income is lower than € 51,537. You do not share how much you earn exactly.`,
                     button: `Test income with Yivi`,
-                    retry: `Test income again`
+                    retry: `Test income again`,
+                    demoNote: `This is a demo: your income test is not stored. It is only known as long as you do not close or reload this page.`
                 },
                 done: {
                     heading: `Your income has been tested`,
-                    body: `Your income is lower than € 51,537. You can respond to studios.`,
+                    body: `Your income is lower than € 51,537. The income test is valid up to and including []; after that you prove your income again. You can respond to studios.`,
                     link: `View the available studios`
                 }
             },
@@ -726,8 +727,8 @@ This can be used for:
                 afterPayment: `You have not paid anything. You are now logged in with the e-mail address from your registration.`
             },
             incomeRequired: {
-                heading: `Income not tested yet`,
-                body: `Without an income test you cannot respond to studios.`,
+                heading: `No valid income test`,
+                body: `Without a valid income test you cannot respond to studios.`,
                 link: `Have your income tested in your portfolio`
             },
             intro: `The available studio space is listed on Makelpunt. A test applies to every studio. With Yivi you prove that you have a positive test result. You then do not have to send any proof.`,

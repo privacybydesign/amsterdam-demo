@@ -1,10 +1,10 @@
 import React, { startTransition, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { getConfig } from '@services/createIrmaSession';
-import { useContent } from '@services/ContentProvider';
-import { checkCawaTest } from './cawaTest';
+import { Language, useContent, useCurrentLanguage } from '@services/ContentProvider';
+import { CawaCheck, checkCawaTest } from './cawaTest';
 import Demo6Layout from './Demo6Layout';
-import { checkIncomeThreshold, IncomeCheck } from './incomeThreshold';
+import { checkIncomeThreshold, IncomeCheck, incomeTestValidUntil } from './incomeThreshold';
 import { demo6Paths, pageFromPath } from './paths';
 import { STEP_TITLE_ID } from './StepTitle';
 import ConfirmationStep from './steps/ConfirmationStep';
@@ -15,8 +15,9 @@ import ManualStep from './steps/ManualStep';
 import OfferStep from './steps/OfferStep';
 import PortfolioStep from './steps/PortfolioStep';
 import StartStep from './steps/StartStep';
+import { TEST_KINDS } from './steps/TestStatus';
 import WhatIsYiviStep from './steps/WhatIsYiviStep';
-import { IAccount, IRegistration, Notice, SessionKind, Step, TestKind, TestOutcomes } from './types';
+import { IAccount, IAccountRecord, IRegistration, Notice, SessionKind, Step, TestKind, TestOutcomes } from './types';
 import YiviDisclosureDialog, { DisclosedAttributes, DisclosureFailure } from './YiviDisclosureDialog';
 
 // Server routes that start the Yivi session for each kind of disclosure.
@@ -28,6 +29,30 @@ const SESSION_PATHS: { [kind in SessionKind]: string } = {
     cawaPlus: 'demos/demo6/cawa-plus'
 };
 
+const NO_RECORD: IAccountRecord = { tests: {} };
+
+// A test that did not pass is not worth remembering.
+const provenOnly = ({ incomeValidUntil, tests }: IAccountRecord): IAccountRecord => {
+    const proven: TestOutcomes = {};
+    TEST_KINDS.forEach(kind => {
+        if (tests[kind]?.check === CawaCheck.POSITIVE) {
+            proven[kind] = tests[kind];
+        }
+    });
+
+    return { incomeValidUntil, tests: proven };
+};
+
+// With non-breaking spaces: a date is not split over two lines.
+const formatDate = (date: Date, language: Language): string =>
+    new Intl.DateTimeFormat(language === Language.EN ? 'en-GB' : 'nl-NL', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    })
+        .format(date)
+        .replace(/ /g, '\u00a0');
+
 // Demo 6: Registratie Ateliers en Broedplaatsen.
 //
 // An artist registers with name, contact details and proof that their income is
@@ -38,9 +63,15 @@ const SESSION_PATHS: { [kind in SessionKind]: string } = {
 //
 // The registration is one page that moves through steps. Logging in, the portfolio,
 // the offer and the explanation of Yivi are pages with a path of their own (see
-// paths.ts). Nothing is stored: reloading the page logs the user out.
+// paths.ts).
+//
+// Registering is the income test of the new account: it is valid for a year. What an
+// account has proven stays with it, so logging in again only takes the e-mail address.
+// Nothing is stored for that: it is kept while the page is open, and reloading the
+// page logs the user out and forgets it.
 const Demo6: React.FC = () => {
     const content = useContent();
+    const language = useCurrentLanguage();
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const page = pageFromPath(pathname);
@@ -51,8 +82,8 @@ const Demo6: React.FC = () => {
     const [notice, setNotice] = useState<Notice>(null);
     const [account, setAccount] = useState<IAccount | null>(null);
     const [registration, setRegistration] = useState<IRegistration | null>(null);
-    const [incomeTest, setIncomeTest] = useState<IRegistration | null>(null);
-    const [tests, setTests] = useState<TestOutcomes>({});
+    // By e-mail address. A map, because a demo credential can hold any text as address.
+    const [records, setRecords] = useState<ReadonlyMap<string, IAccountRecord>>(new Map());
     const [useDemoCredentials, setUseDemoCredentials] = useState(false);
     const [environment, setEnvironment] = useState<string>();
 
@@ -89,9 +120,11 @@ const Demo6: React.FC = () => {
         setNotice(null);
     }, [pathname]);
 
-    // An account that registered in this session has proven its income there.
-    const income = registration?.incomeCheck === IncomeCheck.BELOW_NORM ? registration : incomeTest;
-    const incomeProven = income?.incomeCheck === IncomeCheck.BELOW_NORM;
+    const record = (account && records.get(account.email)) || NO_RECORD;
+    const incomeValidUntil = record.incomeValidUntil && formatDate(record.incomeValidUntil, language);
+
+    const updateRecord = (email: string, change: (current: IAccountRecord) => IAccountRecord) =>
+        setRecords(all => new Map(all).set(email, change(all.get(email) ?? NO_RECORD)));
 
     const goTo = (nextStep: Step) => {
         setNotice(null);
@@ -124,15 +157,27 @@ const Demo6: React.FC = () => {
             return;
         }
 
+        // The other sessions are started from the pages of an account.
+        if (!account) {
+            return;
+        }
+
         if (sessionKind === 'income') {
-            setIncomeTest({ attributes, incomeCheck: checkIncomeThreshold(attributes.incomeThreshold) });
+            const incomeCheck = checkIncomeThreshold(attributes.incomeThreshold);
+            const validUntil = incomeTestValidUntil(new Date());
+            updateRecord(account.email, current =>
+                incomeCheck === IncomeCheck.BELOW_NORM
+                    ? { tests: current.tests, incomeValidUntil: validUntil }
+                    : { ...current, failedIncomeTest: { attributes, incomeCheck } }
+            );
             return;
         }
 
         const { result, date } = attributes;
-        setTests(outcomes => ({
-            ...outcomes,
-            [sessionKind]: { result, date, check: checkCawaTest({ result, date }) }
+        const outcome = { result, date, check: checkCawaTest({ result, date }) };
+        updateRecord(account.email, current => ({
+            ...current,
+            tests: { ...current.tests, [sessionKind]: outcome }
         }));
     };
 
@@ -142,22 +187,27 @@ const Demo6: React.FC = () => {
     };
 
     // The payment is skipped: the registration becomes an account straight away,
-    // with the registered e-mail address as its user name.
+    // with the registered e-mail address as its user name. This step is only reached
+    // with an income below the norm, so the income test of the account is done.
     const completePayment = () => {
-        setAccount({ email: registration?.attributes.email ?? '' });
+        const email = registration?.attributes.email ?? '';
+        const validUntil = incomeTestValidUntil(new Date());
+        setAccount({ email });
+        updateRecord(email, current => ({ tests: current.tests, incomeValidUntil: validUntil }));
         navigate(demo6Paths.offer);
     };
 
-    const forgetEverything = () => {
+    const leaveAccount = () => {
         setAccount(null);
         setRegistration(null);
-        setIncomeTest(null);
-        setTests({});
         setStep('start');
     };
 
     const logOut = () => {
-        forgetEverything();
+        if (account) {
+            updateRecord(account.email, provenOnly);
+        }
+        leaveAccount();
         // The portfolio and the offer send a logged out user to the login page themselves.
         if (page !== 'portfolio' && page !== 'offer') {
             navigate(demo6Paths.login);
@@ -167,7 +217,10 @@ const Demo6: React.FC = () => {
     const restart = () => {
         navigate(demo6Paths.registration);
         // Not before the registration shows: the offer would send a logged out user to the login page.
-        startTransition(forgetEverything);
+        startTransition(() => {
+            leaveAccount();
+            setRecords(new Map());
+        });
     };
 
     if (page === null) {
@@ -214,20 +267,21 @@ const Demo6: React.FC = () => {
             {page === 'login' && <LoginStep notice={notice} onLoginYivi={() => startSession('login')} />}
             {page === 'portfolio' && (
                 <PortfolioStep
-                    income={income}
+                    failedIncomeTest={record.failedIncomeTest}
+                    incomeValidUntil={incomeValidUntil}
                     notice={notice}
                     onTestIncome={() => startSession('income')}
-                    tests={tests}
+                    tests={record.tests}
                 />
             )}
             {page === 'offer' && (
                 <OfferStep
-                    incomeProven={incomeProven}
+                    incomeValidUntil={incomeValidUntil}
                     notice={notice}
                     onRespond={(kind: TestKind) => startSession(kind)}
                     onRestart={restart}
                     paymentSkipped={registration?.incomeCheck === IncomeCheck.BELOW_NORM}
-                    tests={tests}
+                    tests={record.tests}
                 />
             )}
             {page === 'whatIsYivi' && <WhatIsYiviStep />}

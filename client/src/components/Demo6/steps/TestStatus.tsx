@@ -30,17 +30,18 @@ const Status: React.FC<IStatusProps> = ({ term, proven, validUntil }) => {
 };
 
 interface IProps {
-    incomeProven: boolean;
+    /** The day up to and including which the income test is valid, as shown; absent without a passed test. */
+    incomeValidUntil?: string;
     tests: TestOutcomes;
 }
 
 // What the user has proven so far: the income test and the two CAWA tests.
-const TestStatus: React.FC<IProps> = ({ incomeProven, tests }) => {
+const TestStatus: React.FC<IProps> = ({ incomeValidUntil, tests }) => {
     const { status, tests: testNames } = useContent().demo6.offer;
 
     return (
         <DescriptionList data-testid="testStatus" termsWidth="wide">
-            <Status proven={incomeProven} term={status.income} />
+            <Status proven={incomeValidUntil !== undefined} term={status.income} validUntil={incomeValidUntil} />
             {TEST_KINDS.map(kind => (
                 <Status
                     key={kind}

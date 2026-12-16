@@ -56,6 +56,7 @@
 }
 
 .demo6-status-icon {
+    color: var(--ams-color-feedback-success);
     vertical-align: middle;
 }
 
