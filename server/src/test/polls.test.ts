@@ -48,12 +48,10 @@ describe('PollStore', () => {
         expect(toPublicPoll(poll)).toEqual({
             id: poll.id,
             question: 'Koffie of thee?',
-            options: [
-                { label: 'Koffie', votes: 0 },
-                { label: 'Thee', votes: 0 }
-            ],
+            options: [{ label: 'Koffie' }, { label: 'Thee' }],
             language: 'nl',
             status: 'open',
+            revealed: false,
             cards: 0,
             votes: 0
         });
@@ -79,11 +77,41 @@ describe('PollStore', () => {
         expect(store.castVote(poll, 'number-b', 1)).toBe('counted');
         expect(store.castVote(poll, 'number-a', 0)).toBe('alreadyVoted');
 
+        store.setRevealed(poll, true);
         expect(toPublicPoll(poll).options).toEqual([
             { label: 'Koffie', votes: 0 },
             { label: 'Thee', votes: 2 }
         ]);
         expect(toPublicPoll(poll).votes).toBe(2);
+    });
+
+    it('tells how many votes there are, but not for which option, until the result is revealed', () => {
+        const store = new PollStore();
+        const poll = store.create(input)!;
+        store.castVote(poll, 'number-a', 1);
+        store.castVote(poll, 'number-b', 0);
+        store.castVote(poll, 'number-c', 1);
+
+        expect(toPublicPoll(poll)).toMatchObject({
+            revealed: false,
+            votes: 3,
+            options: [{ label: 'Koffie' }, { label: 'Thee' }]
+        });
+        expect(JSON.stringify(toPublicPoll(poll))).not.toContain('"votes":2');
+
+        store.setRevealed(poll, true);
+        expect(toPublicPoll(poll)).toMatchObject({
+            revealed: true,
+            votes: 3,
+            options: [
+                { label: 'Koffie', votes: 1 },
+                { label: 'Thee', votes: 2 }
+            ]
+        });
+
+        // The presenter can hide the result again.
+        store.setRevealed(poll, false);
+        expect(toPublicPoll(poll).options).toEqual([{ label: 'Koffie' }, { label: 'Thee' }]);
     });
 
     it('does not count votes for a closed poll', () => {

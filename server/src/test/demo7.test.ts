@@ -8,7 +8,7 @@ import IrmaService from '@services/IrmaService';
 import appLoader from '@loaders/index';
 import { CSRF_HEADER } from '@loaders/session';
 import { ADMIN_HEADER, hookSettings } from '@api/demo7';
-import { IPoll, pollStore, toPublicPoll } from '@services/polls';
+import { IPoll, pollStore } from '@services/polls';
 
 type Agent = ReturnType<typeof request.agent>;
 
@@ -177,6 +177,69 @@ describe('demo 7 routes', () => {
         });
     });
 
+    describe('revealing the result', () => {
+        it('keeps the votes per option to itself until the creator reveals the result', async () => {
+            const poll = newPoll();
+            const agent = request.agent(app);
+            await vote(agent, poll, 1, 'number-a');
+            await vote(agent, poll, 1, 'number-b');
+            const path = `/demos/demo7/polls/${poll.id}`;
+
+            // Not even the creator gets the result: their screen is on show in the room.
+            const hidden = await request(app).get(path).set(ADMIN_HEADER, poll.adminToken);
+            expect(hidden.body.poll).toMatchObject({ revealed: false, votes: 2 });
+            expect(hidden.body.poll.options).toEqual([{ label: 'Koffie' }, { label: 'Thee' }]);
+
+            const revealed = await post(
+                agent,
+                `${path}/reveal`,
+                { revealed: true },
+                { [ADMIN_HEADER]: poll.adminToken }
+            );
+            expect(revealed.status).toBe(200);
+            expect(revealed.body.admin).toBe(true);
+            expect(revealed.body.poll.revealed).toBe(true);
+
+            const shown = await request(app).get(path);
+            expect(shown.body.poll.options).toEqual([
+                { label: 'Koffie', votes: 0 },
+                { label: 'Thee', votes: 2 }
+            ]);
+        });
+
+        it('lets only the creator reveal the result and hide it again', async () => {
+            const poll = newPoll();
+            const path = `/demos/demo7/polls/${poll.id}/reveal`;
+            const agent = request.agent(app);
+
+            expect((await post(agent, path, { revealed: true })).status).toBe(403);
+            expect((await post(agent, path, { revealed: true }, { [ADMIN_HEADER]: 'guess' })).status).toBe(403);
+            expect(poll.revealed).toBe(false);
+
+            await post(agent, path, { revealed: true }, { [ADMIN_HEADER]: poll.adminToken });
+            expect(poll.revealed).toBe(true);
+
+            const hidden = await post(agent, path, { revealed: false }, { [ADMIN_HEADER]: poll.adminToken });
+            expect(hidden.body.poll.revealed).toBe(false);
+
+            const invalid = await post(agent, path, { revealed: 'yes' }, { [ADMIN_HEADER]: poll.adminToken });
+            expect(invalid.status).toBe(400);
+            expect((await post(agent, '/demos/demo7/polls/ABCDEF/reveal', { revealed: true })).status).toBe(404);
+        });
+
+        it('reveals the result of a poll that is still open: votes keep coming in', async () => {
+            const poll = newPoll();
+            const agent = request.agent(app);
+            pollStore.setRevealed(poll, true);
+
+            await vote(agent, poll, 0, 'number-a');
+
+            const state = await request(app).get(`/demos/demo7/polls/${poll.id}`);
+            expect(state.body.poll).toMatchObject({ status: 'open', revealed: true, votes: 1 });
+            expect(state.body.poll.options[0]).toEqual({ label: 'Koffie', votes: 1 });
+        });
+    });
+
     describe('the voting card', () => {
         it('issues a voting card without setting its voting number', async () => {
             const poll = newPoll();
@@ -303,11 +366,10 @@ describe('demo 7 routes', () => {
             expect(response.status).toBe(200);
             expect(response.body).toEqual({ status: 'DONE', outcome: 'counted', code: 'number-a', option: 1 });
 
+            // Everybody sees that there is a vote, not what it is for.
             const state = await request(app).get(`/demos/demo7/polls/${poll.id}`);
-            expect(state.body.poll.options).toEqual([
-                { label: 'Koffie', votes: 0 },
-                { label: 'Thee', votes: 1 }
-            ]);
+            expect(state.body.poll.votes).toBe(1);
+            expect(state.body.poll.options).toEqual([{ label: 'Koffie' }, { label: 'Thee' }]);
         });
 
         it('counts a voting card once: the first vote stands', async () => {
@@ -405,14 +467,20 @@ describe('demo 7 routes', () => {
             expect(other.ballots.size).toBe(0);
         });
 
-        it('publishes the ballot box by voting number', async () => {
+        it('publishes the ballot box by voting number once the result is revealed', async () => {
             const poll = newPoll();
             const agent = request.agent(app);
             await vote(agent, poll, 1, 'zebra');
             await vote(agent, poll, 0, 'alfa');
 
+            const hidden = await request(app).get(`/demos/demo7/polls/${poll.id}/ballots`);
+            expect(hidden.status).toBe(409);
+            expect(hidden.body).toEqual({ error: 'hidden' });
+
+            pollStore.setRevealed(poll, true);
             const response = await request(app).get(`/demos/demo7/polls/${poll.id}/ballots`);
 
+            expect(response.status).toBe(200);
             expect(response.body).toEqual({
                 ballots: [
                     { code: 'alfa', option: 0 },
@@ -468,7 +536,7 @@ describe('demo 7 routes', () => {
                 .send('a.signed.jwt');
 
             expect(report.status).toBe(204);
-            await eventually(() => expect(toPublicPoll(poll).options[1].votes).toBe(1));
+            await eventually(() => expect(poll.ballots.get('number-a')).toBe(1));
         });
 
         it('reads the result again when the IRMA server does not serve it yet', async () => {

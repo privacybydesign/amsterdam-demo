@@ -157,10 +157,15 @@
     text-align: end;
 }
 
-/* On the screen of the presenter the result is read from the back of a room. */
+/* On the screen of the presenter the result is read from the back of a room.
+   The bars take their time to grow when the result is revealed. */
 .demo7-results--large {
     --demo7-bar-size: 1.5rem;
     gap: var(--ams-space-l);
+}
+
+.demo7-results--large .demo7-result-bar {
+    transition-duration: 1s;
 }
 
 .demo7-results--large .demo7-result {
@@ -185,7 +190,42 @@
     }
 }
 
-/* The two counts below the result on the screen. */
+/* While the result is hidden, the screen shows one number: the votes so far.
+   It is read from the back of a room. */
+.demo7-counter {
+    color: var(--ams-color-text);
+    font-family: var(--ams-typography-font-family);
+    margin-block: 0 var(--ams-space-s);
+}
+
+.demo7-counter-number {
+    animation: demo7-count 0.35s ease-out;
+    display: inline-block;
+    font-size: clamp(5rem, 16vw, 12rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ams-typography-font-weight-bold, 800);
+    line-height: 1;
+    transform-origin: 0 60%;
+}
+
+/* A new vote: the number jumps. */
+@keyframes demo7-count {
+    from {
+        transform: scale(1.15);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .demo7-counter-number {
+        animation: none;
+    }
+}
+
+/* The counts below the number or the result on the screen. */
 .demo7-stats {
     display: flex;
     flex-wrap: wrap;
@@ -227,10 +267,35 @@
     gap: var(--ams-space-s);
 }
 
+/* The QR code with a label on it that says how to scan it, and that it is not
+   a QR code of Yivi. On a low screen the code is smaller, so that the address
+   below it stays in view. */
+.demo7-join-code {
+    border: 2px solid var(--ams-color-interactive);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+}
+
+.demo7-join-label {
+    align-items: start;
+    background-color: var(--ams-color-interactive);
+    display: flex;
+    gap: var(--ams-space-s);
+    padding: var(--ams-space-s) var(--ams-space-m);
+}
+
+/* Lines of about the same length: no single word on a line of its own. */
+.demo7-join-label :is(h2, p) {
+    text-wrap: balance;
+}
+
 .demo7-join-qr {
     block-size: auto;
-    inline-size: 100%;
-    max-inline-size: 22rem;
+    box-sizing: border-box;
+    display: block;
+    inline-size: clamp(12rem, 36vh, 22rem);
+    max-inline-size: 100%;
+    padding: var(--ams-space-m);
 }
 
 /* The address is typed over from the screen by who cannot scan the QR code. */

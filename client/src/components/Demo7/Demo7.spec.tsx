@@ -37,6 +37,7 @@ const poll = (change: Partial<IPoll> = {}): IPoll => ({
     ],
     language: 'nl',
     status: 'open',
+    revealed: false,
     cards: 0,
     votes: 0,
     ...change
@@ -56,6 +57,12 @@ const withVotes = (yes: number, no: number, change: Partial<IPoll> = {}): IPoll 
 let api: MockAdapter;
 // What the server knows; the specs change it to let something happen elsewhere.
 let server: { poll: IPoll | null; ballots: IBallot[]; adminToken: string };
+
+// What the server tells: the votes per option only once the result is revealed.
+const published = (known: IPoll): IPoll =>
+    known.revealed ? known : { ...known, options: known.options.map(({ label }) => ({ label })) };
+
+const REVEALED = { revealed: true };
 
 type SessionEnd = ISessionOutcome | 'Cancelled' | 'Error' | 'pending';
 
@@ -137,10 +144,12 @@ beforeEach(() => {
     api.onGet(`${API}/csrf-token`).reply(200, { csrfToken: 'csrf-token' });
     api.onGet(`${API}/polls/${POLL_ID}`).reply(config =>
         server.poll
-            ? [200, { poll: server.poll, admin: config.headers?.['X-Poll-Admin'] === server.adminToken }]
+            ? [200, { poll: published(server.poll), admin: config.headers?.['X-Poll-Admin'] === server.adminToken }]
             : [404, { error: 'notFound' }]
     );
-    api.onGet(`${API}/polls/${POLL_ID}/ballots`).reply(() => [200, { ballots: server.ballots }]);
+    api.onGet(`${API}/polls/${POLL_ID}/ballots`).reply(() =>
+        server.poll?.revealed ? [200, { ballots: server.ballots }] : [409, { error: 'hidden' }]
+    );
 });
 
 afterEach(() => {
@@ -233,7 +242,7 @@ describe('Demo 7: the start page', () => {
 });
 
 describe('Demo 7: the screen of the presenter', () => {
-    it('shows how to join and the votes so far', async () => {
+    it('shows how to join and counts the votes, without the result', async () => {
         server.poll = withVotes(3, 1, { cards: 6 });
         await renderDemo(screenPath(POLL_ID));
 
@@ -241,10 +250,58 @@ describe('Demo 7: the screen of the presenter', () => {
         // The QR code and the address lead to the page on which the audience votes.
         expect(await screen.findByAltText('QR-code met het adres van deze stemming')).toBeInTheDocument();
         expect(screen.getByTestId('joinAddress')).toHaveTextContent(`localhost${pollPath(POLL_ID)}`);
+        // The code is not one of Yivi: the scanner of the Yivi app does not read it.
+        expect(screen.getByTestId('joinCamera')).toHaveTextContent('Scan met de camera van uw telefoon');
+        expect(screen.getByTestId('joinNote')).toHaveTextContent('Gewone QR-code, geen Yivi-QR-code');
 
-        expect(resultTexts()).toEqual(['Ja3 stemmen75%', 'Nee1 stem25%']);
-        expect(screen.getByTestId('cardCount')).toHaveTextContent('6');
+        expect(screen.getByRole('heading', { level: 2, name: 'Stemmen uitgebracht' })).toBeInTheDocument();
         expect(screen.getByTestId('voteCount')).toHaveTextContent('4');
+        expect(screen.getByTestId('cardCount')).toHaveTextContent('6');
+        expect(screen.queryByTestId('results')).not.toBeInTheDocument();
+        // The ballot box would give the result away.
+        expect(screen.queryByText('Bekijk de stembus')).not.toBeInTheDocument();
+        expect(api.history.get.some(request => request.url?.endsWith('/ballots'))).toBe(false);
+    });
+
+    it('lets the browser that started the poll reveal the result, and hide it again', async () => {
+        updatePollMemory(POLL_ID, { adminToken: 'admin-token' });
+        server.poll = withVotes(3, 1, { cards: 6 });
+        server.ballots = [{ code: 'aaa111', option: 0 }];
+        api.onPost(`${API}/polls/${POLL_ID}/reveal`).reply(config => {
+            if (config.headers?.['X-Poll-Admin'] !== server.adminToken || !server.poll) {
+                return [403, { error: 'forbidden' }];
+            }
+            server.poll = { ...server.poll, revealed: JSON.parse(config.data).revealed };
+            return [200, { poll: published(server.poll), admin: true }];
+        });
+        await renderDemo(screenPath(POLL_ID));
+
+        expect(await screen.findByTestId('revealButton')).toHaveTextContent('Onthul de uitslag');
+        await click('revealButton');
+
+        await waitFor(() => expect(resultTexts()).toEqual(['Ja3 stemmen75%', 'Nee1 stem25%']));
+        expect(screen.getByRole('heading', { level: 2, name: 'Tussenstand' })).toBeInTheDocument();
+        expect(screen.queryByTestId('counter')).not.toBeInTheDocument();
+        expect(screen.getByTestId('voteCount')).toHaveTextContent('4');
+        expect(screen.getByTestId('cardCount')).toHaveTextContent('6');
+        // The ballot box is public from now on.
+        expect(await screen.findByTestId('ballot')).toHaveTextContent('aaa111Ja');
+
+        expect(screen.getByTestId('revealButton')).toHaveTextContent('Verberg de uitslag');
+        await click('revealButton');
+
+        expect(await screen.findByTestId('counter')).toBeInTheDocument();
+        expect(screen.queryByTestId('results')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('ballot')).not.toBeInTheDocument();
+    });
+
+    it('shows the final result of a poll that is closed and revealed', async () => {
+        server.poll = withVotes(1, 3, { status: 'closed', ...REVEALED });
+        await renderDemo(screenPath(POLL_ID));
+
+        expect(await screen.findByRole('heading', { level: 2, name: 'Uitslag' })).toBeInTheDocument();
+        expect(resultTexts()).toEqual(['Ja1 stem25%', 'Nee3 stemmen75%']);
+        expect(screen.getByTestId('closedAlert')).toBeInTheDocument();
     });
 
     it('lets the browser that started the poll close and reopen it', async () => {
@@ -264,7 +321,9 @@ describe('Demo 7: the screen of the presenter', () => {
         expect(await screen.findByTestId('closedAlert')).toBeInTheDocument();
         // Nobody can join a closed poll.
         expect(screen.queryByTestId('join')).not.toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Uitslag' })).toBeInTheDocument();
+        // Closing a poll does not reveal its result.
+        expect(screen.getByTestId('counter')).toBeInTheDocument();
+        expect(screen.queryByTestId('results')).not.toBeInTheDocument();
         expect(screen.getByTestId('statusButton')).toHaveTextContent('Heropen stemming');
 
         await click('statusButton');
@@ -283,15 +342,28 @@ describe('Demo 7: the screen of the presenter', () => {
         expect(screen.getByTestId('join')).toBeInTheDocument();
     });
 
-    it('does not let anyone else close the poll', async () => {
+    it('says so when the result could not be revealed', async () => {
+        updatePollMemory(POLL_ID, { adminToken: 'admin-token' });
+        api.onPost(`${API}/polls/${POLL_ID}/reveal`).reply(500);
+        await renderDemo(screenPath(POLL_ID));
+
+        await screen.findByTestId('revealButton');
+        await click('revealButton');
+
+        expect(await screen.findByTestId('statusFailedAlert')).toBeInTheDocument();
+        expect(screen.getByTestId('counter')).toBeInTheDocument();
+    });
+
+    it('does not let anyone else close the poll or reveal its result', async () => {
         await renderDemo(screenPath(POLL_ID));
 
         await screen.findByTestId('question');
         expect(screen.queryByTestId('statusButton')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('revealButton')).not.toBeInTheDocument();
     });
 
-    it('publishes the ballot box', async () => {
-        server.poll = withVotes(1, 1);
+    it('publishes the ballot box with the result', async () => {
+        server.poll = withVotes(1, 1, REVEALED);
         server.ballots = [
             { code: 'aaa111', option: 1 },
             { code: 'bbb222', option: 0 }
@@ -339,8 +411,9 @@ describe('Demo 7: voting', () => {
         expect(await screen.findByTestId('question')).toHaveTextContent('Zou u met Yivi willen stemmen?');
         expect(screen.getByTestId('cardStep')).toBeInTheDocument();
         expect(screen.queryByTestId('voteStep')).not.toBeInTheDocument();
-        // The result stays hidden until this browser has voted.
+        // Nothing about the result before this browser has voted.
         expect(screen.queryByTestId('results')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('hiddenResult')).not.toBeInTheDocument();
 
         await click('getCardButton');
 
@@ -394,18 +467,32 @@ describe('Demo 7: voting', () => {
         // The voting number with which the voter finds the vote in the ballot box.
         expect(screen.getByTestId('ownCode')).toHaveTextContent('mijnStemcode123');
         expect(screen.queryByTestId('voteStep')).not.toBeInTheDocument();
-        // Now the result is shown, with a mark at the own vote.
-        await waitFor(() => expect(resultTexts()).toEqual(['Ja2 stemmen67%', 'Nee (uw stem)1 stem33%']));
+        // The result is not revealed yet: the voter sees how many votes there are.
+        await waitFor(() =>
+            expect(screen.getByTestId('hiddenResult')).toHaveTextContent('Er zijn tot nu toe 3 stemmen uitgebracht.')
+        );
+        expect(screen.queryByTestId('results')).not.toBeInTheDocument();
+        expect(screen.queryByText('Bekijk de stembus')).not.toBeInTheDocument();
         expect(readPollMemory(POLL_ID)).toEqual({
             hasCard: true,
             vote: { code: 'mijnStemcode123', option: 1, repeated: false }
         });
     });
 
+    it('shows the result to a voter once it is revealed, with a mark at the own vote', async () => {
+        updatePollMemory(POLL_ID, { hasCard: true, vote: { code: 'mijnStemcode123', option: 1, repeated: false } });
+        server.poll = withVotes(2, 1, REVEALED);
+        await renderDemo(pollPath(POLL_ID));
+
+        await waitFor(() => expect(resultTexts()).toEqual(['Ja2 stemmen67%', 'Nee (uw stem)1 stem33%']));
+        expect(screen.getByRole('heading', { level: 2, name: 'Tussenstand' })).toBeInTheDocument();
+        expect(screen.queryByTestId('hiddenResult')).not.toBeInTheDocument();
+    });
+
     it('marks the own vote in the ballot box', async () => {
         await renderWithCard();
         mockSession(counted(0));
-        server.poll = withVotes(2, 0);
+        server.poll = withVotes(2, 0, REVEALED);
         server.ballots = [
             { code: 'andereStemcode', option: 0 },
             { code: 'mijnStemcode123', option: 0 }
@@ -435,7 +522,7 @@ describe('Demo 7: voting', () => {
         await renderWithCard();
         // The server answers with the vote that is in the ballot box, not with the new choice.
         mockSession({ status: 'DONE', outcome: 'alreadyVoted', code: 'mijnStemcode123', option: 0 });
-        server.poll = withVotes(1, 0);
+        server.poll = withVotes(1, 0, REVEALED);
 
         fireEvent.click(screen.getAllByTestId('choice')[1]);
         await click('voteButton');
@@ -521,7 +608,7 @@ describe('Demo 7: voting', () => {
     });
 
     it('shows the result of a closed poll instead of the steps', async () => {
-        server.poll = withVotes(1, 3, { status: 'closed' });
+        server.poll = withVotes(1, 3, { status: 'closed', ...REVEALED });
         await renderDemo(pollPath(POLL_ID));
 
         expect(await screen.findByTestId('closedAlert')).toBeInTheDocument();
@@ -529,6 +616,15 @@ describe('Demo 7: voting', () => {
         expect(screen.queryByTestId('voteStep')).not.toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Uitslag' })).toBeInTheDocument();
         expect(resultTexts()).toEqual(['Ja1 stem25%', 'Nee3 stemmen75%']);
+    });
+
+    it('keeps the result of a closed poll hidden until it is revealed', async () => {
+        server.poll = withVotes(1, 0, { status: 'closed' });
+        await renderDemo(pollPath(POLL_ID));
+
+        expect(await screen.findByTestId('closedAlert')).toHaveTextContent('U kunt niet meer stemmen.');
+        expect(screen.getByTestId('hiddenResult')).toHaveTextContent('Er is tot nu toe 1 stem uitgebracht.');
+        expect(screen.queryByTestId('results')).not.toBeInTheDocument();
     });
 
     it('remembers a vote when the page is opened again', async () => {

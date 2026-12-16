@@ -65,7 +65,7 @@ Wilt u meer weten over Yivi?
         },
         demo7Card: {
             title: `Demo 7: Live stemmen`,
-            body: `Laat een zaal stemmen met een anonieme stempas. De uitslag komt direct op het scherm en niemand ziet wie wat stemde.`
+            body: `Laat een zaal stemmen met een anonieme stempas. Het scherm telt de stemmen, u onthult de uitslag, en niemand ziet wie wat stemde.`
         },
         sidebar: {
             box: `Eenvoudig en op maat online aantonen wie je bent met Yivi
@@ -838,7 +838,7 @@ Dit kan worden gebruikt voor:
         },
         start: {
             title: `Live stemmen met een anonieme stempas`,
-            intro: `Laat een zaal live stemmen met Yivi. Iedereen haalt een stempas op in de Yivi-app en ondertekent daarmee een keuze. De uitslag verschijnt direct op het scherm, en niemand kan zien wie wat heeft gestemd.`,
+            intro: `Laat een zaal live stemmen met Yivi. Iedereen haalt een stempas op in de Yivi-app en ondertekent daarmee een keuze. Het scherm telt de stemmen en u onthult de uitslag wanneer u wilt. Niemand kan zien wie wat heeft gestemd.`,
             form: {
                 heading: `Start een stemming`,
                 question: `Vraag`,
@@ -873,7 +873,7 @@ Dit kan worden gebruikt voor:
                     },
                     {
                         title: `Controleren.`,
-                        body: `De stembus is openbaar. Iedereen kan opzoeken of de eigen stemcode erin zit, met de juiste keuze.`
+                        body: `Na het onthullen van de uitslag is de stembus openbaar. Iedereen kan opzoeken of de eigen stemcode erin zit, met de juiste keuze.`
                     }
                 ]
             },
@@ -888,18 +888,25 @@ Dit kan worden gebruikt voor:
         },
         screen: {
             join: {
-                heading: `Stem mee`,
-                body: `Scan de QR-code met de camera van uw telefoon. U heeft de Yivi-app nodig.`,
+                camera: `Scan met de camera van uw telefoon`,
+                notYivi: `Gewone QR-code, geen Yivi-QR-code`,
                 qrAlt: `QR-code met het adres van deze stemming`,
-                address: `Of ga naar`
+                address: `Of ga naar`,
+                after: `De scanner in de Yivi-app herkent deze code niet. Op de pagina die opent, stemt u met de Yivi-app.`
             },
             closed: {
                 heading: `De stemming is gesloten`,
                 body: `Er kan niet meer worden gestemd.`
             },
+            counter: {
+                heading: `Stemmen uitgebracht`,
+                hidden: `De uitslag blijft verborgen tot die wordt onthuld.`
+            },
             results: { open: `Tussenstand`, closed: `Uitslag` },
             stats: { cards: `Stempassen opgehaald`, votes: `Stemmen uitgebracht` },
             controls: {
+                reveal: `Onthul de uitslag`,
+                hide: `Verberg de uitslag`,
                 close: `Sluit stemming`,
                 reopen: `Heropen stemming`,
                 failed: {
@@ -950,11 +957,17 @@ Dit kan worden gebruikt voor:
                 repeatedHeading: `Met deze stempas is al gestemd`,
                 repeatedBody: `Een stempas telt één keer. Uw eerdere stem blijft staan: [].`,
                 codeHeading: `Uw anonieme stemcode`,
-                codeBody: `Deze code staat ook op uw stempas in de Yivi-app. In de stembus kunt u opzoeken of uw stem is geteld.`
+                codeBody: `Deze code staat ook op uw stempas in de Yivi-app. Zodra de uitslag is onthuld, kunt u in de stembus opzoeken of uw stem is geteld.`
             },
             closed: {
                 heading: `De stemming is gesloten`,
-                body: `U kunt niet meer stemmen. Hieronder ziet u de uitslag.`
+                body: `U kunt niet meer stemmen.`
+            },
+            hidden: {
+                heading: `De uitslag volgt`,
+                body: `De uitslag verschijnt hier zodra die op het scherm wordt onthuld.`,
+                vote: `Er is tot nu toe [] stem uitgebracht.`,
+                votes: `Er zijn tot nu toe [] stemmen uitgebracht.`
             },
             cancelled: {
                 heading: `Niet afgerond`,

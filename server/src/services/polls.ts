@@ -13,13 +13,18 @@ export type PollStatus = 'open' | 'closed';
 
 export interface IPoll {
     id: string;
-    /** Whoever holds this token may open and close the poll. */
+    /** Whoever holds this token may open and close the poll and reveal its result. */
     adminToken: string;
     question: string;
     options: string[];
     /** Language of the texts the server writes: the voting card and the signed vote. */
     language: PollLanguage;
     status: PollStatus;
+    /**
+     * Whether the presenter has revealed the result. Until then only the number
+     * of votes is public: not the votes per option, and not the ballot box.
+     */
+    revealed: boolean;
     /** Number of voting cards handed out. */
     cards: number;
     /** The ballot box: anonymous voting number -> index of the chosen option. */
@@ -30,9 +35,11 @@ export interface IPoll {
 export interface IPublicPoll {
     id: string;
     question: string;
-    options: { label: string; votes: number }[];
+    /** The votes of an option are left out until the result is revealed. */
+    options: { label: string; votes?: number }[];
     language: PollLanguage;
     status: PollStatus;
+    revealed: boolean;
     cards: number;
     votes: number;
 }
@@ -194,6 +201,7 @@ export class PollStore {
             options: [...input.options],
             language: input.language,
             status: 'open',
+            revealed: false,
             cards: 0,
             ballots: new Map(),
             lastActivity: now
@@ -228,6 +236,11 @@ export class PollStore {
 
     setStatus(poll: IPoll, status: PollStatus, now = Date.now()) {
         poll.status = status;
+        poll.lastActivity = now;
+    }
+
+    setRevealed(poll: IPoll, revealed: boolean, now = Date.now()) {
+        poll.revealed = revealed;
         poll.lastActivity = now;
     }
 
@@ -287,6 +300,8 @@ export class PollStore {
     }
 }
 
+// What everybody may know about a poll. The number of votes is always in it;
+// the votes per option only once the result is revealed.
 export const toPublicPoll = (poll: IPoll): IPublicPoll => {
     const votes = poll.options.map(() => 0);
     for (const option of poll.ballots.values()) {
@@ -295,16 +310,17 @@ export const toPublicPoll = (poll: IPoll): IPublicPoll => {
     return {
         id: poll.id,
         question: poll.question,
-        options: poll.options.map((label, index) => ({ label, votes: votes[index] })),
+        options: poll.options.map((label, index) => (poll.revealed ? { label, votes: votes[index] } : { label })),
         language: poll.language,
         status: poll.status,
+        revealed: poll.revealed,
         cards: poll.cards,
         votes: poll.ballots.size
     };
 };
 
-// The ballot box is published so that every voter can check that their vote is
-// in it. Sorted by voting number: the order in which the votes came in would
+// The ballot box is published, once the result is revealed, so that every voter
+// can check that their vote is in it. Sorted by voting number: the order in which the votes came in would
 // tell an onlooker which vote belongs to the person who just voted.
 export const toBallots = (poll: IPoll): IBallot[] =>
     Array.from(poll.ballots, ([code, option]) => ({ code, option })).sort((a, b) =>

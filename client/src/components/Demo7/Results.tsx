@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useContent } from '@services/ContentProvider';
 import { insertInPlaceholders } from '@services/content-helpers';
 import { IPoll } from './types';
@@ -37,13 +37,21 @@ export const shares = (votes: number[]): number[] => {
 // The result of a poll: per option a bar for its share of the votes. Every
 // option keeps its place, so the list does not jump while votes come in. The
 // counts and shares are in the text as well: nothing depends on the bars alone.
+// It is only shown once the result is revealed.
 const Results: React.FC<IProps> = ({ poll, ownOption, large }) => {
     const { results } = useContent().demo7;
-    const percentages = shares(poll.options.map(option => option.votes));
+    const percentages = shares(poll.options.map(option => option.votes ?? 0));
+
+    // The bars grow from nothing when the result appears.
+    const [grown, setGrown] = useState(false);
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => setGrown(true));
+        return () => cancelAnimationFrame(frame);
+    }, []);
 
     return (
         <ol className={`demo7-results${large ? ' demo7-results--large' : ''}`} data-testid="results">
-            {poll.options.map(({ label, votes }, index) => {
+            {poll.options.map(({ label, votes = 0 }, index) => {
                 const percentage = percentages[index];
 
                 return (
@@ -59,7 +67,10 @@ const Results: React.FC<IProps> = ({ poll, ownOption, large }) => {
                         </div>
                         <div className="demo7-result-figure">
                             <div className="demo7-result-track">
-                                <div className="demo7-result-bar" style={{ inlineSize: `${percentage}%` }} />
+                                <div
+                                    className="demo7-result-bar"
+                                    style={{ inlineSize: `${grown ? percentage : 0}%` }}
+                                />
                             </div>
                             <span className="demo7-result-share">{percentage}%</span>
                         </div>
