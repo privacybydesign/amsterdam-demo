@@ -1,0 +1,255 @@
+/*
+ * Page specific styles for demo 7. Everything else comes from the Amsterdam
+ * Design System; values below use its tokens.
+ */
+
+/* A button that looks like a link (see LinkButton). */
+.demo7-link-button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-align: start;
+}
+
+/* Links in the page header inherit their font; a button does not do that by default. */
+.ams-page-header__menu-link.demo7-link-button {
+    font-family: inherit;
+    padding-block: var(--ams-page-header-menu-item-padding-block);
+}
+
+/* A step receives focus programmatically; it is not interactive. */
+.demo7-step:focus {
+    outline: none;
+}
+
+.demo7-overline {
+    color: var(--ams-color-text-secondary);
+    margin-block-end: var(--ams-space-xs);
+}
+
+/* Forms: the same space between all their parts. */
+.demo7-form,
+.demo7-options,
+.demo7-choices {
+    display: grid;
+    gap: var(--ams-space-m);
+}
+
+.demo7-choices {
+    gap: var(--ams-space-xs);
+}
+
+.demo7-add-option {
+    margin-block-start: var(--ams-space-m);
+}
+
+/* An answer with the button that removes it. */
+.demo7-option {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ams-space-s);
+}
+
+.demo7-option .ams-text-input {
+    flex: 1 1 14rem;
+}
+
+/* The element in which yivi-web renders the QR code (or, on a phone, the button that opens the app). */
+.demo7-yivi-qr {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    margin-inline: auto;
+    min-block-size: 16rem;
+}
+
+/* On a phone there is no QR code to make room for, only the button. */
+.demo7-yivi-qr--button {
+    min-block-size: 6rem;
+}
+
+.demo7-yivi-qr .yivi-web-qr-code {
+    block-size: 16rem;
+    inline-size: 16rem;
+}
+
+.demo7-yivi-qr a.yivi-web-button {
+    color: #fff;
+}
+
+/*
+ * The result: per option its name and number of votes, a bar for its share of
+ * all votes and that share as a number. One colour for all bars: they differ in
+ * length only. The track behind a bar is a light step of the same colour and
+ * stands for all votes.
+ */
+.demo7-results {
+    --demo7-bar-size: 1rem;
+    display: grid;
+    gap: var(--ams-space-m);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.demo7-result {
+    color: var(--ams-color-text);
+    font-family: var(--ams-typography-font-family);
+    font-size: var(--ams-paragraph-font-size);
+    line-height: var(--ams-paragraph-line-height);
+}
+
+.demo7-result-text {
+    align-items: baseline;
+    column-gap: var(--ams-space-m);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.demo7-result-label {
+    font-weight: var(--ams-typography-font-weight-bold, 800);
+    overflow-wrap: anywhere;
+}
+
+.demo7-result-own {
+    font-weight: var(--ams-typography-font-weight-normal, 400);
+}
+
+.demo7-result-votes {
+    color: var(--ams-color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.demo7-result-figure {
+    align-items: center;
+    display: flex;
+    gap: var(--ams-space-s);
+    margin-block-start: var(--ams-space-xs);
+}
+
+.demo7-result-track {
+    background-color: color-mix(in srgb, var(--ams-color-interactive) 12%, var(--ams-color-background));
+    block-size: var(--demo7-bar-size);
+    border-end-end-radius: 4px;
+    border-start-end-radius: 4px;
+    flex: 1 1 auto;
+}
+
+/* Square where the bar starts, rounded where it ends. */
+.demo7-result-bar {
+    background-color: var(--ams-color-interactive);
+    block-size: 100%;
+    border-end-end-radius: 4px;
+    border-start-end-radius: 4px;
+    transition: inline-size 0.4s ease-out;
+}
+
+/* Wide enough for 100%, so that all tracks have the same length. */
+.demo7-result-share {
+    flex: 0 0 4.5ch;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ams-typography-font-weight-bold, 800);
+    text-align: end;
+}
+
+/* On the screen of the presenter the result is read from the back of a room. */
+.demo7-results--large {
+    --demo7-bar-size: 1.5rem;
+    gap: var(--ams-space-l);
+}
+
+.demo7-results--large .demo7-result {
+    font-size: var(--ams-paragraph-large-font-size);
+    line-height: var(--ams-paragraph-large-line-height);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .demo7-result-bar {
+        transition: none;
+    }
+}
+
+/* In forced colours a background is not drawn: give the bars a border in a system colour. */
+@media (forced-colors: active) {
+    .demo7-result-track {
+        border: 1px solid CanvasText;
+    }
+
+    .demo7-result-bar {
+        background-color: CanvasText;
+    }
+}
+
+/* The two counts below the result on the screen. */
+.demo7-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ams-space-l) var(--ams-space-xl);
+    margin-block: var(--ams-space-l);
+}
+
+/* The number above its label. */
+.demo7-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    font-family: var(--ams-typography-font-family);
+}
+
+.demo7-stat dt {
+    color: var(--ams-color-text-secondary);
+    font-size: var(--ams-paragraph-font-size);
+    line-height: var(--ams-paragraph-line-height);
+}
+
+.demo7-stat dd {
+    color: var(--ams-color-text);
+    font-size: var(--ams-heading-2-font-size);
+    font-weight: var(--ams-typography-font-weight-bold, 800);
+    line-height: var(--ams-heading-2-line-height);
+    margin: 0;
+}
+
+.demo7-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ams-space-m);
+    margin-block-end: var(--ams-space-m);
+}
+
+/* How to join: the QR code that takes a phone to the poll. */
+.demo7-join {
+    display: grid;
+    gap: var(--ams-space-s);
+}
+
+.demo7-join-qr {
+    block-size: auto;
+    inline-size: 100%;
+    max-inline-size: 22rem;
+}
+
+/* The address is typed over from the screen by who cannot scan the QR code. */
+.demo7-join-address {
+    display: block;
+    font-size: var(--ams-paragraph-large-font-size);
+    line-height: var(--ams-paragraph-large-line-height);
+    overflow-wrap: anywhere;
+}
+
+/* A voting number: long, and compared character by character. It may break
+   anywhere, but without a hyphen: that would look like a part of the number. */
+.demo7-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    hyphens: none;
+    overflow-wrap: anywhere;
+}
+
+.demo7-code--own {
+    border-inline-start: 4px solid var(--ams-color-interactive);
+    padding-inline-start: var(--ams-space-s);
+}

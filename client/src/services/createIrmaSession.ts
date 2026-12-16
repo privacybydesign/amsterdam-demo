@@ -59,7 +59,7 @@ class IrmaSkipMobileChoice {
         }
     }
 }
-class IrmaStateChangeCallback {
+export class IrmaStateChangeCallback {
     _mapping: IStateChangeCallbackMapping;
     constructor({ options }: { options: any; }) {
         this._mapping = options.callBackMapping;

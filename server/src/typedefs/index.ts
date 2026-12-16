@@ -19,3 +19,9 @@ export interface IDemoCredentials {
     DEMO: CredentialSetFunction | CredentialSet;
     PRODUCTION: CredentialSetFunction | CredentialSet;
 }
+
+// A credential in an issuance request, with the values of its attributes.
+export interface IIssuanceCredential {
+    credential: string;
+    attributes: { [attribute: string]: string };
+}

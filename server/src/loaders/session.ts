@@ -51,7 +51,17 @@ export default ({ app, config }: ILoaderArgs) => {
     // The cookies are only sent for /demos, so the session, the stricter rate
     // limit and the CSRF protection are scoped to those routes. Everything
     // under /demos starts an IRMA session or reads its result.
-    app.use('/demos', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false }));
+    // Demo 7 has limits of its own (see api/demo7.ts): its whole audience can share one address.
+    app.use(
+        '/demos',
+        rateLimit({
+            windowMs: 60 * 1000,
+            limit: 120,
+            standardHeaders: 'draft-7',
+            legacyHeaders: false,
+            skip: req => req.path.startsWith('/demo7/')
+        })
+    );
     app.use('/demos', session(sessionOptions));
     // State-changing requests must carry the CSRF token of this browser in the
     // CSRF_HEADER header (see services/csrf.ts and /demos/vote/csrf-token).

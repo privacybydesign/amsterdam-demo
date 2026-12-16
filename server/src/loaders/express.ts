@@ -40,13 +40,18 @@ export default ({ app }: { app: express.Application }) => {
     // Health check endpoint
     app.get('/health', (req, res) => res.status(200).send('Healthy!'));
 
-    // Limit the number of requests per client, static files included.
+    // Limit the number of requests per client, static files included. The limit
+    // leaves room for the audience of a live poll (demo 7): several hundred
+    // phones behind the one address of a venue's Wi-Fi, each loading the page
+    // and its assets in the same minute. The routes of demo 7 have limits of
+    // their own (see api/demo7.ts).
     app.use(
         rateLimit({
             windowMs: 60 * 1000,
-            limit: 600,
+            limit: 12000,
             standardHeaders: 'draft-7',
-            legacyHeaders: false
+            legacyHeaders: false,
+            skip: req => req.path.startsWith('/demos/demo7/')
         })
     );
 
