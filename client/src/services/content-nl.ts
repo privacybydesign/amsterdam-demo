@@ -559,7 +559,7 @@ Dit kan worden gebruikt voor:
             title: `Bevestiging`,
             alert: {
                 heading: `Registratie ontvangen`,
-                body: `Uw aanvraag voor toegang tot Ateliers en Broedplaatsen is toegekend. Uw inkomen voldoet aan de voorwaarden. Na betaling van de inschrijfkosten kunt u direct inloggen.`
+                body: `Uw aanvraag voor toegang tot Ateliers en Broedplaatsen is toegekend. Uw inkomen voldoet aan de voorwaarden. Daarmee is uw inkomenstoets gedaan; die is een jaar geldig. Na betaling van de inschrijfkosten kunt u direct inloggen.`
             },
             shared: {
                 heading: `Deze gegevens heeft u gedeeld`,
@@ -676,14 +676,15 @@ Dit kan worden gebruikt voor:
             income: {
                 todo: {
                     heading: `Laat uw inkomen toetsen`,
-                    body: `Uw verzamelinkomen is nog niet getoetst. Zonder inkomenstoets kunt u niet reageren op ateliers en komt u niet in aanmerking voor een contractvernieuwing.`,
+                    body: `U heeft geen geldige inkomenstoets. Een inkomenstoets is een jaar geldig; daarna toont u uw inkomen opnieuw aan. Zonder geldige inkomenstoets kunt u niet reageren op ateliers en komt u niet in aanmerking voor een contractvernieuwing.`,
                     yivi: `Met Yivi toont u aan dat uw inkomen lager is dan € 51.537. Hoeveel u precies verdient, deelt u niet.`,
                     button: `Toets inkomen met Yivi`,
-                    retry: `Toets inkomen opnieuw`
+                    retry: `Toets inkomen opnieuw`,
+                    demoNote: `Dit is een demo: uw inkomenstoets wordt niet bewaard. Die is alleen bekend zolang u deze pagina niet sluit of herlaadt.`
                 },
                 done: {
                     heading: `Uw inkomen is getoetst`,
-                    body: `Uw inkomen is lager dan € 51.537. U kunt reageren op ateliers.`,
+                    body: `Uw inkomen is lager dan € 51.537. De inkomenstoets is geldig tot en met []; daarna toont u uw inkomen opnieuw aan. U kunt reageren op ateliers.`,
                     link: `Bekijk het aanbod`
                 }
             },
@@ -738,8 +739,8 @@ Dit kan worden gebruikt voor:
                 afterPayment: `U heeft niets betaald. U bent nu ingelogd met het e-mailadres uit uw registratie.`
             },
             incomeRequired: {
-                heading: `Inkomen nog niet getoetst`,
-                body: `Zonder inkomenstoets kunt u niet reageren op ateliers.`,
+                heading: `Geen geldige inkomenstoets`,
+                body: `Zonder geldige inkomenstoets kunt u niet reageren op ateliers.`,
                 link: `Laat uw inkomen toetsen in uw portfolio`
             },
             intro: `Het aanbod van atelierruimte vindt u op Makelpunt. Voor elk atelier geldt een toets. Met Yivi toont u aan dat u positief bent getoetst. U hoeft dan geen bewijs op te sturen.`,

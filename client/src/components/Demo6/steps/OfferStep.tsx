@@ -96,15 +96,17 @@ const Studio: React.FC<IStudioProps> = ({ kind, outcome, canRespond, onRespond }
 interface IProps {
     notice: Notice;
     tests: TestOutcomes;
-    incomeProven: boolean;
+    /** The day up to and including which the income test is valid, as shown; absent without a passed test. */
+    incomeValidUntil?: string;
     /** The user came here from the registration, where the payment is skipped. */
     paymentSkipped: boolean;
     onRespond: (kind: TestKind) => void;
     onRestart: () => void;
 }
 
-const OfferStep: React.FC<IProps> = ({ notice, tests, incomeProven, paymentSkipped, onRespond, onRestart }) => {
+const OfferStep: React.FC<IProps> = ({ notice, tests, incomeValidUntil, paymentSkipped, onRespond, onRestart }) => {
     const { offer } = useContent().demo6;
+    const incomeProven = incomeValidUntil !== undefined;
 
     return (
         <Grid paddingBottom="2x-large" paddingTop="x-large">
@@ -159,7 +161,7 @@ const OfferStep: React.FC<IProps> = ({ notice, tests, incomeProven, paymentSkipp
 
             <Grid.Cell as="aside" className="ams-prose" span={{ narrow: 4, medium: 8, wide: 4 }}>
                 <Heading level={2}>{offer.status.heading}</Heading>
-                <TestStatus incomeProven={incomeProven} tests={tests} />
+                <TestStatus incomeValidUntil={incomeValidUntil} tests={tests} />
             </Grid.Cell>
         </Grid>
     );

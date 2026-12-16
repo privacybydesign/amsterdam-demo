@@ -122,6 +122,18 @@ test('registering with Yivi and responding to an atelier', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Reactie ontvangen' })).toBeVisible();
     await expect(page.getByTestId('testStatus')).toContainText('Aangetoond, geldig tot en met 31 maart 2029');
 
+    // Registering was the income test, and it stays with the account: logging in
+    // again takes the e-mail address only.
+    await page.unrouteAll({ behavior: 'wait' });
+    await mockYiviSession(page, 'demos/demo6/login', emailAddress);
+    await page.getByTestId('logOutButton').click();
+    await page.getByRole('button', { name: 'Log in met Yivi' }).click();
+    await expect(page.getByRole('heading', { name: 'Uw inkomen is getoetst' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Toets inkomen met Yivi' })).toHaveCount(0);
+    await expect(page.getByTestId('testStatus')).toContainText(
+        /Inkomenstoets\s*Aangetoond, geldig tot en met \d{1,2}\s\S+\s\d{4}/
+    );
+
     expect(errors, errors.join('\n')).toHaveLength(0);
 });
 

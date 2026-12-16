@@ -114,13 +114,18 @@ const registerAndPay = async () => {
     mockedCreateIrmaSession.mockClear();
 };
 
-// Logs in to an existing account: the user is then looking at the portfolio.
-const logIn = async (address = 'vincent@example.com') => {
+// Logs in from the login page that is showing: the user is then looking at the portfolio.
+const logInHere = async (address = 'vincent@example.com') => {
     mockSession(emailAddress(address));
-    await renderDemo(demo6Paths.login);
     await click('loginYiviButton');
     await screen.findByRole('heading', { level: 1, name: 'Mijn portfolio' });
     mockedCreateIrmaSession.mockClear();
+};
+
+// Opens the demo at the login page and logs in to an existing account.
+const logIn = async (address?: string) => {
+    await renderDemo(demo6Paths.login);
+    await logInHere(address);
 };
 
 const click = async (testId: string) => {
@@ -132,6 +137,28 @@ const click = async (testId: string) => {
 const dialog = () => screen.getByTestId('yiviDialog') as HTMLDialogElement;
 
 beforeAll(() => {
+    // Today is 16 December 2026, so that the dates in these specs do not depend on the
+    // day they run. Only the date is fixed: the timers that the specs wait with are real.
+    jest.useFakeTimers({
+        now: new Date(2026, 11, 16, 12),
+        doNotFake: [
+            'hrtime',
+            'nextTick',
+            'performance',
+            'queueMicrotask',
+            'requestAnimationFrame',
+            'cancelAnimationFrame',
+            'requestIdleCallback',
+            'cancelIdleCallback',
+            'setImmediate',
+            'clearImmediate',
+            'setInterval',
+            'clearInterval',
+            'setTimeout',
+            'clearTimeout'
+        ]
+    });
+
     // jsdom does not implement the modal behaviour of <dialog>.
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
         this.open = true;
@@ -142,6 +169,10 @@ beforeAll(() => {
             this.dispatchEvent(new Event('close'));
         }
     };
+});
+
+afterAll(() => {
+    jest.useRealTimers();
 });
 
 beforeEach(() => {
@@ -221,7 +252,9 @@ describe('Demo6', () => {
             await click('startYiviButton');
 
             const alert = await screen.findByTestId('registrationReceivedAlert');
-            expect(alert).toHaveTextContent('Uw inkomen voldoet aan de voorwaarden.');
+            expect(alert).toHaveTextContent(
+                'Uw inkomen voldoet aan de voorwaarden. Daarmee is uw inkomenstoets gedaan; die is een jaar geldig.'
+            );
             expect(dialog().open).toBe(false);
 
             const title = screen.getByRole('heading', { level: 1, name: 'Bevestiging' });
@@ -351,7 +384,10 @@ describe('Demo6', () => {
             expect(screen.getByRole('heading', { level: 1, name: 'Reageren op een atelier' })).toHaveFocus();
             expect(screen.getByTestId('offerDemoAlert')).toHaveTextContent('U heeft niets betaald');
             expect(screen.getByTestId('accountLink')).toHaveTextContent('vincent@example.com');
-            expect(screen.getByTestId('testStatus')).toHaveTextContent('Inkomenstoets Aangetoond');
+            // Registering was the income test of the account.
+            expect(screen.getByTestId('testStatus')).toHaveTextContent(
+                'Inkomenstoets Aangetoond, geldig tot en met 16 december 2027'
+            );
         });
 
         it('accepts a positive CAWA plus test for the atelier that requires it', async () => {
@@ -425,7 +461,7 @@ describe('Demo6', () => {
 
             expect(history.location.pathname).toBe(demo6Paths.offer);
             const alert = screen.getByTestId('incomeRequiredAlert');
-            expect(alert).toHaveTextContent('Zonder inkomenstoets kunt u niet reageren op ateliers.');
+            expect(alert).toHaveTextContent('Zonder geldige inkomenstoets kunt u niet reageren op ateliers.');
             expect(
                 within(alert).getByRole('link', { name: 'Laat uw inkomen toetsen in uw portfolio' })
             ).toHaveAttribute('href', demo6Paths.portfolio);
@@ -454,6 +490,9 @@ describe('Demo6', () => {
                 history.push(demo6Paths.offer);
             });
             expect(history.location.pathname).toBe(demo6Paths.login);
+            await logInHere();
+            expect(screen.getByTestId('incomeTodoAlert')).toBeInTheDocument();
+            expect(screen.getByTestId('testStatus')).toHaveTextContent('CAWA-toets Nog niet aangetoond');
         });
     });
 
@@ -548,11 +587,8 @@ describe('Demo6', () => {
             expect(history.location.pathname).toBe(demo6Paths.portfolio);
         });
 
-        it('logs out to the login page and forgets the account', async () => {
+        it('logs out to the login page', async () => {
             await logIn();
-            mockSession(incomeStatement('yes'));
-            await click('incomeTestButton');
-            await screen.findByTestId('incomeProvenAlert');
 
             await click('logOutButton');
 
@@ -561,11 +597,6 @@ describe('Demo6', () => {
                 screen.getByRole('heading', { level: 1, name: 'Welkom bij Ateliers en Broedplaatsen' })
             ).toHaveFocus();
             expect(screen.queryByTestId('accountLink')).toBeNull();
-
-            // Logging in again starts with an income that has not been tested.
-            mockSession(emailAddress('vincent@example.com'));
-            await click('loginYiviButton');
-            expect(await screen.findByTestId('incomeTodoAlert')).toBeInTheDocument();
         });
 
         it('logs out from a page that does not need an account', async () => {
@@ -580,11 +611,95 @@ describe('Demo6', () => {
         });
     });
 
+    describe('what an account has proven', () => {
+        it('does not ask for the income again when an account that registered with Yivi logs in', async () => {
+            await registerAndPay();
+            await click('logOutButton');
+            expect(history.location.pathname).toBe(demo6Paths.login);
+
+            mockSession(emailAddress('vincent@example.com'));
+            await click('loginYiviButton');
+
+            // Logging in takes the e-mail address only.
+            expect(mockedCreateIrmaSession).toHaveBeenCalledTimes(1);
+            expect(mockedCreateIrmaSession.mock.calls[0][0]).toBe('demos/demo6/login');
+            expect(await screen.findByTestId('incomeProvenAlert')).toHaveTextContent(
+                'De inkomenstoets is geldig tot en met 16 december 2027; daarna toont u uw inkomen opnieuw aan.'
+            );
+            expect(screen.getByTestId('testStatus')).toHaveTextContent(
+                'Inkomenstoets Aangetoond, geldig tot en met 16 december 2027'
+            );
+            expect(screen.queryByTestId('incomeTestButton')).toBeNull();
+
+            await click('offerLink');
+            expect(screen.queryByTestId('incomeRequiredAlert')).toBeNull();
+            expect(screen.getByTestId('respondButton-cawa')).toBeInTheDocument();
+            // The payment was skipped in the registration, not now.
+            expect(screen.queryByTestId('offerDemoAlert')).toBeNull();
+        });
+
+        it('keeps an income test from the portfolio and a positive CAWA test with the account', async () => {
+            await logIn();
+            mockSession(incomeStatement('yes'));
+            await click('incomeTestButton');
+            await screen.findByTestId('incomeProvenAlert');
+            await click('offerLink');
+            mockSession(testResult('cawaTest', 'Positief', '20 januari 2029'));
+            await click('respondButton-cawa');
+            await screen.findByTestId('responseReceivedAlert-cawa');
+
+            await click('logOutButton');
+            await logInHere();
+
+            expect(screen.getByTestId('incomeProvenAlert')).toBeInTheDocument();
+            expect(screen.getByTestId('testStatus')).toHaveTextContent(
+                'CAWA-toets Aangetoond, geldig tot en met 20 januari 2029'
+            );
+        });
+
+        it('does not keep a test that did not pass', async () => {
+            await logIn();
+            mockSession(incomeStatement('no'));
+            await click('incomeTestButton');
+            await screen.findByTestId('incomeTooHighAlert');
+
+            await click('logOutButton');
+            await logInHere();
+
+            expect(screen.queryByTestId('incomeTooHighAlert')).toBeNull();
+            expect(screen.getByTestId('incomeTodoAlert')).toBeInTheDocument();
+        });
+
+        it('belongs to that account only', async () => {
+            await registerAndPay();
+            await click('logOutButton');
+
+            await logInHere('iemand.anders@example.com');
+
+            expect(screen.getByTestId('accountLink')).toHaveTextContent('iemand.anders@example.com');
+            expect(screen.getByTestId('incomeTodoAlert')).toBeInTheDocument();
+            expect(screen.getByTestId('testStatus')).toHaveTextContent('Inkomenstoets Nog niet aangetoond');
+        });
+
+        it('is not confused by an e-mail address that is no address', async () => {
+            // A demo credential can hold any text.
+            await logIn('constructor');
+
+            expect(screen.getByTestId('incomeTodoAlert')).toBeInTheDocument();
+            await click('offerLink');
+            expect(screen.getByTestId('testStatus')).toHaveTextContent('CAWA-toets Nog niet aangetoond');
+        });
+    });
+
     describe('portfolio', () => {
-        it('shows what the portfolio consists of and that the income has not been tested', async () => {
+        it('shows what the portfolio consists of and that there is no valid income test', async () => {
             await logIn();
 
-            expect(screen.getByTestId('incomeTodoAlert')).toHaveTextContent('Uw verzamelinkomen is nog niet getoetst.');
+            const todo = screen.getByTestId('incomeTodoAlert');
+            expect(todo).toHaveTextContent(
+                'U heeft geen geldige inkomenstoets. Een inkomenstoets is een jaar geldig; daarna toont u uw inkomen opnieuw aan.'
+            );
+            expect(todo).toHaveTextContent('Dit is een demo: uw inkomenstoets wordt niet bewaard.');
             expect(screen.getByTestId('testStatus')).toHaveTextContent('Inkomenstoets Nog niet aangetoond');
             for (const section of [
                 'Uitgelicht kunstwerk',
@@ -610,8 +725,12 @@ describe('Demo6', () => {
             expect(mockedCreateIrmaSession.mock.calls[0][0]).toBe('demos/demo6/income');
             expect(dialog()).toHaveTextContent('wilt doorgeven dat uw inkomen onder de inkomensgrens ligt');
             const alert = await screen.findByTestId('incomeProvenAlert');
-            expect(alert).toHaveTextContent('Uw inkomen is lager dan € 51.537.');
-            expect(screen.getByTestId('testStatus')).toHaveTextContent('Inkomenstoets Aangetoond');
+            expect(alert).toHaveTextContent(
+                'Uw inkomen is lager dan € 51.537. De inkomenstoets is geldig tot en met 16 december 2027'
+            );
+            expect(screen.getByTestId('testStatus')).toHaveTextContent(
+                'Inkomenstoets Aangetoond, geldig tot en met 16 december 2027'
+            );
             expect(screen.queryByTestId('incomeTodoAlert')).toBeNull();
             expect(screen.queryByTestId('incomeTestButton')).toBeNull();
 

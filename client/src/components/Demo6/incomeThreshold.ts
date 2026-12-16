@@ -23,3 +23,10 @@ export const checkIncomeThreshold = (value: string | undefined | null): IncomeCh
 
     return NO.includes(answer) ? IncomeCheck.ABOVE_NORM : IncomeCheck.NOT_PROVEN;
 };
+
+/**
+ * A passed income test is valid for a year, after that the income has to be proven
+ * again. Returns the day up to and including which a test of the given day is valid.
+ */
+export const incomeTestValidUntil = (testedOn: Date): Date =>
+    new Date(testedOn.getFullYear() + 1, testedOn.getMonth(), testedOn.getDate());

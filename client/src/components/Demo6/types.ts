@@ -29,4 +29,13 @@ export interface ITestOutcome {
 
 export type TestOutcomes = { [kind in TestKind]?: ITestOutcome };
 
+/** What is known about an account. It stays with the account when the user logs out. */
+export interface IAccountRecord {
+    /** The day up to and including which the income test is valid; absent without a passed test. */
+    incomeValidUntil?: Date;
+    /** The last income test from the portfolio, when it did not pass. */
+    failedIncomeTest?: IRegistration;
+    tests: TestOutcomes;
+}
+
 export type Notice = DisclosureFailure | null;

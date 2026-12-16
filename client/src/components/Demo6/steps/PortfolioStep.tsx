@@ -34,18 +34,21 @@ const SECTIONS = [
 
 interface IProps {
     notice: Notice;
-    /** What is known about the income: from the registration or from the income test. */
-    income: IRegistration | null;
+    /** The day up to and including which the income test is valid, as shown; absent without a passed test. */
+    incomeValidUntil?: string;
+    /** The last income test from this page, when it did not pass. */
+    failedIncomeTest?: IRegistration;
     tests: TestOutcomes;
     onTestIncome: () => void;
 }
 
-// The portfolio of an account. Filling it is not part of the demo; having the
-// income tested with Yivi is.
-const PortfolioStep: React.FC<IProps> = ({ notice, income, tests, onTestIncome }) => {
+// The portfolio of an account. Filling it is not part of the demo. The income test
+// is: it is valid for a year, and an account without a valid one proves its income
+// here with Yivi.
+const PortfolioStep: React.FC<IProps> = ({ notice, incomeValidUntil, failedIncomeTest, tests, onTestIncome }) => {
     const { portfolio, incomeCheck } = useContent().demo6;
     const { todo, done } = portfolio.income;
-    const incomeProven = income?.incomeCheck === IncomeCheck.BELOW_NORM;
+    const incomeProven = incomeValidUntil !== undefined;
 
     return (
         <Grid gapVertical="large" paddingBottom="2x-large" paddingTop="large">
@@ -71,21 +74,23 @@ const PortfolioStep: React.FC<IProps> = ({ notice, income, tests, onTestIncome }
                 <SessionNotice context="income" notice={notice} />
 
                 <div aria-live="polite">
-                    {incomeProven && (
+                    {incomeValidUntil !== undefined && (
                         <Alert
                             data-testid="incomeProvenAlert"
                             heading={done.heading}
                             headingLevel={2}
                             severity="success"
                         >
-                            <Paragraph>{done.body}</Paragraph>
+                            <Paragraph>{insertInPlaceholders(done.body, incomeValidUntil)}</Paragraph>
                             <StandaloneLink href={demo6Paths.offer} linkComponent={RouterLink}>
                                 {done.link}
                             </StandaloneLink>
                         </Alert>
                     )}
-                    {income?.incomeCheck === IncomeCheck.ABOVE_NORM && <IncomeTooHighAlert className="ams-mb-m" />}
-                    {income?.incomeCheck === IncomeCheck.NOT_PROVEN && (
+                    {failedIncomeTest?.incomeCheck === IncomeCheck.ABOVE_NORM && (
+                        <IncomeTooHighAlert className="ams-mb-m" />
+                    )}
+                    {failedIncomeTest?.incomeCheck === IncomeCheck.NOT_PROVEN && (
                         <Alert
                             className="ams-mb-m"
                             data-testid="incomeNotProvenAlert"
@@ -94,27 +99,31 @@ const PortfolioStep: React.FC<IProps> = ({ notice, income, tests, onTestIncome }
                             severity="warning"
                         >
                             <Paragraph>{incomeCheck.notProven.body}</Paragraph>
-                            {income.attributes.incomeThreshold && (
+                            {failedIncomeTest.attributes.incomeThreshold && (
                                 <Paragraph>
-                                    {insertInPlaceholders(incomeCheck.shared, income.attributes.incomeThreshold)}
+                                    {insertInPlaceholders(
+                                        incomeCheck.shared,
+                                        failedIncomeTest.attributes.incomeThreshold
+                                    )}
                                 </Paragraph>
                             )}
                         </Alert>
                     )}
                 </div>
 
-                {!income && (
+                {!incomeProven && !failedIncomeTest && (
                     <Alert data-testid="incomeTodoAlert" heading={todo.heading} headingLevel={2} severity="warning">
                         <Paragraph>{todo.body}</Paragraph>
                         <Paragraph className="ams-mb-m">{todo.yivi}</Paragraph>
-                        <div>
+                        <div className="ams-mb-m">
                             <Button data-testid="incomeTestButton" onClick={onTestIncome} type="button">
                                 {todo.button}
                             </Button>
                         </div>
+                        <Paragraph size="small">{todo.demoNote}</Paragraph>
                     </Alert>
                 )}
-                {income && !incomeProven && (
+                {!incomeProven && failedIncomeTest && (
                     <div>
                         <Button data-testid="incomeTestButton" onClick={onTestIncome} type="button">
                             {todo.retry}
@@ -139,7 +148,7 @@ const PortfolioStep: React.FC<IProps> = ({ notice, income, tests, onTestIncome }
                 <Heading level={2} size="level-3">
                     {portfolio.status.tests}
                 </Heading>
-                <TestStatus incomeProven={incomeProven} tests={tests} />
+                <TestStatus incomeValidUntil={incomeValidUntil} tests={tests} />
             </Grid.Cell>
 
             <Grid.Cell span="all">
