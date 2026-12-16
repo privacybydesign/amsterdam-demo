@@ -60,6 +60,10 @@ Would you like to know more about Yivi?
             title: `Demo 6: Registration Studios and Creative Hubs`,
             body: `Register for studio space and prove that your income is below the income threshold, without sharing your income.`
         },
+        demo7Card: {
+            title: `Demo 7: Live voting`,
+            body: `Let a room vote with an anonymous voting card. The result appears on the screen right away and nobody sees who voted for what.`
+        },
         sidebar: {
             box: `Prove who you are with Yivi, simply and in a way that suits you
 ![Yivi Logo](/assets/yivi_logo.svg "Read more about Yivi")
@@ -797,6 +801,206 @@ This can be used for:
         }
     },
 
+    demo7: {
+        // Demo 7 is built with the Amsterdam Design System. Texts are plain strings;
+        // only [label](url) links are interpreted.
+        pageTitle: `Live voting`,
+        brandName: `Live voting`,
+        skipLink: `Skip to content`,
+        menu: {
+            navigationLabel: `Main menu`,
+            logoLinkTitle: `Go to the overview of the Yivi demos`,
+            newPoll: `New poll`,
+            allDemos: `All demos`,
+            switchLanguage: `Nederlands`,
+            button: `Menu`,
+            show: `Show navigation menu`,
+            hide: `Hide navigation menu`
+        },
+        footerMenu: {
+            heading: `About this website`,
+            links: [
+                {
+                    label: `About this site`,
+                    href: `https://www.amsterdam.nl/en/general-items/items-footer/about-website/`
+                },
+                {
+                    label: `Privacy`,
+                    href: `https://www.amsterdam.nl/en/general-items/items-footer/privacy-city-of-amsterdam/`
+                },
+                { label: `Accessibility`, href: `/toegankelijkheidsverklaring` },
+                { label: `Cookies on this site`, href: `/cookies` }
+            ]
+        },
+        demoAlert: {
+            heading: `This is a demo`,
+            body: `The voting card is a demo card and the result does not count for anything. Polls are not stored: they are gone after a restart of this website. To vote, people only need the Yivi app.`
+        },
+        start: {
+            title: `Live voting with an anonymous voting card`,
+            intro: `Let a room vote live with Yivi. Everyone gets a voting card in the Yivi app and signs a choice with it. The result appears on the screen right away, and nobody can see who voted for what.`,
+            form: {
+                heading: `Start a poll`,
+                question: `Question`,
+                options: `Answers`,
+                optionsHint: `two to six`,
+                option: `Answer []`,
+                addOption: `Add an answer`,
+                removeOption: `Remove answer []`,
+                submit: `Start poll`,
+                errorPrefix: `Input error`,
+                questionMissing: `Enter a question.`,
+                optionsMissing: `Enter at least two different answers.`,
+                failed: {
+                    heading: `The poll was not started`,
+                    body: `Something went wrong. Please try again.`
+                },
+                exampleQuestion: `Would you want to vote with Yivi in an election?`,
+                exampleOptions: [`Yes`, `No`, `I don’t know yet`]
+            }
+        },
+        explanation: {
+            how: {
+                heading: `How does it work?`,
+                steps: [
+                    {
+                        title: `Get a voting card.`,
+                        body: `Every voter gets a voting card in the Yivi app. The card holds an anonymous voting number.`
+                    },
+                    {
+                        title: `Vote.`,
+                        body: `The voter picks an answer and signs that choice with the voting card. Only the voting number is shared.`
+                    },
+                    {
+                        title: `Check.`,
+                        body: `The ballot box is public. Everyone can look up whether their own voting number is in it, with the right choice.`
+                    }
+                ]
+            },
+            why: {
+                heading: `Why is this anonymous?`,
+                body: [
+                    `The voting number is made while the voting card is issued. The Yivi app and the issuer each pick a random part, and only the app knows the sum. The issuer signs the voting card without seeing the voting number. This is called random blind issuance.`,
+                    `In a real election the issuer first checks whether someone is allowed to vote. The issuer then knows who got a voting card, but not which voting number is on it. The ballot box sees the voting number and the choice, but not whose voting card it is. Neither of them can link a vote to a person.`,
+                    `This demo has no such check: everyone gets a voting card, and whoever wants to can get more than one.`
+                ]
+            }
+        },
+        screen: {
+            join: {
+                heading: `Join the vote`,
+                body: `Scan the QR code with the camera of your phone. You need the Yivi app.`,
+                qrAlt: `QR code with the address of this poll`,
+                address: `Or go to`
+            },
+            closed: {
+                heading: `The poll is closed`,
+                body: `Voting is no longer possible.`
+            },
+            results: { open: `Current result`, closed: `Result` },
+            stats: { cards: `Voting cards issued`, votes: `Votes cast` },
+            controls: {
+                close: `Close poll`,
+                reopen: `Reopen poll`,
+                failed: {
+                    heading: `That did not work`,
+                    body: `The poll was not changed. Please try again.`
+                }
+            },
+            ballotBox: `View the ballot box`,
+            explanation: `How does it work, and why is it anonymous?`
+        },
+        results: {
+            vote: `[] vote`,
+            votes: `[] votes`,
+            own: `(your vote)`
+        },
+        ballotBox: {
+            body: `Every row is one vote: the anonymous voting number of a voting card and the choice that was signed with it. Your own voting number is on your voting card in the Yivi app. The list is ordered by voting number, not by the order in which the votes came in.`,
+            code: `Voting number`,
+            choice: `Choice`,
+            own: `(your vote)`,
+            empty: `Nobody has voted yet.`,
+            failed: `The ballot box could not be fetched.`,
+            refresh: `Refresh the ballot box`
+        },
+        vote: {
+            overline: `Live poll`,
+            card: {
+                heading: `Step 1 of 2: get your voting card`,
+                body: `You get a voting card in your Yivi app, with an anonymous voting number on it. That number is made on your phone: we do not get to see it when the card is issued.`,
+                button: `Get voting card with Yivi`,
+                noYivi: `Don’t have Yivi yet? [Download the Yivi app](https://yivi.app/download).`,
+                haveCard: `Already have a voting card for this poll?`,
+                skip: `Continue to voting`
+            },
+            choice: {
+                heading: `Step 2 of 2: cast your vote`,
+                legend: `Your choice`,
+                body: `You sign your choice with your voting card. You only share the voting number, not who you are.`,
+                button: `Vote with Yivi`,
+                errorPrefix: `Input error`,
+                missing: `Choose an answer.`,
+                noCard: `No voting card for this poll yet?`,
+                getCard: `Get a voting card first`
+            },
+            done: {
+                heading: `Your vote has been counted`,
+                body: `You voted: [].`,
+                repeatedHeading: `This voting card has already been used`,
+                repeatedBody: `A voting card counts once. Your earlier vote stands: [].`,
+                codeHeading: `Your anonymous voting number`,
+                codeBody: `This number is also on your voting card in the Yivi app. You can look it up in the ballot box to check that your vote was counted.`
+            },
+            closed: {
+                heading: `The poll is closed`,
+                body: `You can no longer vote. The result is shown below.`
+            },
+            cancelled: {
+                heading: `Not completed`,
+                card: `You did not finish getting the voting card in the Yivi app. Please try again.`,
+                vote: `You did not sign your vote in the Yivi app. No voting card for this poll yet? Then get one first.`
+            },
+            error: {
+                heading: `Something went wrong`,
+                body: `The connection with Yivi failed. Please try again.`
+            },
+            invalid: {
+                heading: `Your vote was not counted`,
+                body: `Signing with your voting card failed. Please try again.`
+            },
+            results: { open: `Current result`, closed: `Result` },
+            ballotBox: `View the ballot box`,
+            explanation: `How does it work, and why is it anonymous?`
+        },
+        dialog: {
+            close: `Close`,
+            cancel: `Cancel`,
+            scan: `Scan the QR code below with your Yivi app.`,
+            openApp: `Open your Yivi app with the button below.`,
+            comeBack: `Then come back to this page.`,
+            card: {
+                heading: `Get voting card`,
+                intro: `Take the following steps:`,
+                appStep: `Choose in your Yivi app whether you want to receive the voting card.`
+            },
+            vote: {
+                heading: `Sign vote`,
+                intro: `Take the following steps:`,
+                appStep: `Check your choice in your Yivi app and sign it with your voting card.`
+            }
+        },
+        notFound: {
+            heading: `This poll does not exist (any more)`,
+            body: `Polls are not stored. Check the address, or start a new poll.`,
+            link: `Start a poll`
+        },
+        unreachable: {
+            heading: `The poll cannot be reached`,
+            body: `The poll could not be fetched. Check your internet connection and reload the page.`
+        }
+    },
+
     showQrOnMobile: {
         label: `Do you have Yivi on another device?`,
         link: `Show QR code`
@@ -929,6 +1133,9 @@ This statement is based on the [‘Give Yivi a try’ accessibility check](/asse
         },
         demo6: {
             header: { src: 'wijken/westelijk-havengebied', alt: 'Photo of a work of art in public space' }
+        },
+        demo7: {
+            header: { src: 'amsterdam-algemeen', alt: 'Photo of Central Station' }
         }
     },
 

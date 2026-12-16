@@ -63,6 +63,10 @@ Wilt u meer weten over Yivi?
             title: `Demo 6: Registratie Ateliers en Broedplaatsen`,
             body: `Registreer u voor atelierruimte en toon aan dat uw inkomen onder de inkomensgrens ligt, zonder uw inkomen te delen.`
         },
+        demo7Card: {
+            title: `Demo 7: Live stemmen`,
+            body: `Laat een zaal stemmen met een anonieme stempas. De uitslag komt direct op het scherm en niemand ziet wie wat stemde.`
+        },
         sidebar: {
             box: `Eenvoudig en op maat online aantonen wie je bent met Yivi
 ![Yivi Logo](/assets/yivi_logo.svg "Lees meer over Yivi")
@@ -803,6 +807,200 @@ Dit kan worden gebruikt voor:
         }
     },
 
+    demo7: {
+        // Demo 7 is built with the Amsterdam Design System. Texts are plain strings;
+        // only [label](url) links are interpreted.
+        pageTitle: `Live stemmen`,
+        brandName: `Live stemmen`,
+        skipLink: `Direct naar inhoud`,
+        menu: {
+            navigationLabel: `Hoofdmenu`,
+            logoLinkTitle: `Ga naar het overzicht van de Yivi-demo’s`,
+            newPoll: `Nieuwe stemming`,
+            allDemos: `Alle demo’s`,
+            switchLanguage: `English`,
+            button: `Menu`,
+            show: `Laat navigatiemenu zien`,
+            hide: `Verberg navigatiemenu`
+        },
+        footerMenu: {
+            heading: `Over deze website`,
+            links: [
+                { label: `Over deze site`, href: `https://www.amsterdam.nl/overdezesite/` },
+                { label: `Privacy`, href: `https://www.amsterdam.nl/privacy/` },
+                { label: `Toegankelijkheid`, href: `/toegankelijkheidsverklaring` },
+                { label: `Cookies op deze site`, href: `/cookies` }
+            ]
+        },
+        demoAlert: {
+            heading: `Dit is een demo`,
+            body: `De stempas is een demokaart en de uitslag telt nergens voor. Stemmingen worden niet bewaard: na een herstart van deze website zijn ze weg. Wie meestemt, heeft alleen de Yivi-app nodig.`
+        },
+        start: {
+            title: `Live stemmen met een anonieme stempas`,
+            intro: `Laat een zaal live stemmen met Yivi. Iedereen haalt een stempas op in de Yivi-app en ondertekent daarmee een keuze. De uitslag verschijnt direct op het scherm, en niemand kan zien wie wat heeft gestemd.`,
+            form: {
+                heading: `Start een stemming`,
+                question: `Vraag`,
+                options: `Antwoorden`,
+                optionsHint: `twee tot zes`,
+                option: `Antwoord []`,
+                addOption: `Antwoord toevoegen`,
+                removeOption: `Verwijder antwoord []`,
+                submit: `Start stemming`,
+                errorPrefix: `Invoerfout`,
+                questionMissing: `Vul een vraag in.`,
+                optionsMissing: `Vul minstens twee verschillende antwoorden in.`,
+                failed: {
+                    heading: `De stemming is niet gestart`,
+                    body: `Er ging iets mis. Probeer het opnieuw.`
+                },
+                exampleQuestion: `Zou u bij een verkiezing met Yivi willen stemmen?`,
+                exampleOptions: [`Ja`, `Nee`, `Weet ik nog niet`]
+            }
+        },
+        explanation: {
+            how: {
+                heading: `Hoe werkt het?`,
+                steps: [
+                    {
+                        title: `Stempas ophalen.`,
+                        body: `Elke stemmer haalt een stempas op in de Yivi-app. Op de stempas staat een anonieme stemcode.`
+                    },
+                    {
+                        title: `Stemmen.`,
+                        body: `De stemmer kiest een antwoord en ondertekent die keuze met de stempas. Daarbij wordt alleen de stemcode gedeeld.`
+                    },
+                    {
+                        title: `Controleren.`,
+                        body: `De stembus is openbaar. Iedereen kan opzoeken of de eigen stemcode erin zit, met de juiste keuze.`
+                    }
+                ]
+            },
+            why: {
+                heading: `Waarom is dit anoniem?`,
+                body: [
+                    `De stemcode ontstaat bij het ophalen van de stempas. De Yivi-app en de uitgever kiezen elk een willekeurig deel, en alleen de app kent de som. De uitgever ondertekent de stempas zonder de stemcode te zien. In het Engels heet dit random blind issuance.`,
+                    `Bij een echte verkiezing controleert de uitgever eerst of iemand mag stemmen. De uitgever weet dan wie een stempas kreeg, maar niet welke stemcode erop staat. De stembus ziet de stemcode en de keuze, maar niet van wie de stempas is. Geen van beide kan een stem aan een persoon koppelen.`,
+                    `In deze demo is die controle er niet: iedereen krijgt een stempas, en wie wil kan er meer dan één ophalen.`
+                ]
+            }
+        },
+        screen: {
+            join: {
+                heading: `Stem mee`,
+                body: `Scan de QR-code met de camera van uw telefoon. U heeft de Yivi-app nodig.`,
+                qrAlt: `QR-code met het adres van deze stemming`,
+                address: `Of ga naar`
+            },
+            closed: {
+                heading: `De stemming is gesloten`,
+                body: `Er kan niet meer worden gestemd.`
+            },
+            results: { open: `Tussenstand`, closed: `Uitslag` },
+            stats: { cards: `Stempassen opgehaald`, votes: `Stemmen uitgebracht` },
+            controls: {
+                close: `Sluit stemming`,
+                reopen: `Heropen stemming`,
+                failed: {
+                    heading: `Dat is niet gelukt`,
+                    body: `De stemming is niet gewijzigd. Probeer het opnieuw.`
+                }
+            },
+            ballotBox: `Bekijk de stembus`,
+            explanation: `Hoe werkt het, en waarom is het anoniem?`
+        },
+        results: {
+            vote: `[] stem`,
+            votes: `[] stemmen`,
+            own: `(uw stem)`
+        },
+        ballotBox: {
+            body: `Elke regel is één stem: de anonieme stemcode van een stempas en de keuze die ermee is ondertekend. Uw eigen stemcode staat op uw stempas in de Yivi-app. De lijst staat op volgorde van stemcode, niet op volgorde van binnenkomst.`,
+            code: `Stemcode`,
+            choice: `Keuze`,
+            own: `(uw stem)`,
+            empty: `Er is nog niet gestemd.`,
+            failed: `De stembus kon niet worden opgehaald.`,
+            refresh: `Ververs de stembus`
+        },
+        vote: {
+            overline: `Live stemming`,
+            card: {
+                heading: `Stap 1 van 2: haal uw stempas op`,
+                body: `U krijgt een stempas in uw Yivi-app, met daarop een anonieme stemcode. Die code ontstaat op uw telefoon: wij krijgen hem bij het uitgeven niet te zien.`,
+                button: `Haal stempas op met Yivi`,
+                noYivi: `Heeft u nog geen Yivi? [Download de Yivi-app](https://yivi.app/download).`,
+                haveCard: `Heeft u al een stempas voor deze stemming?`,
+                skip: `Ga door naar stemmen`
+            },
+            choice: {
+                heading: `Stap 2 van 2: breng uw stem uit`,
+                legend: `Uw keuze`,
+                body: `U ondertekent uw keuze met uw stempas. U deelt alleen de stemcode, niet wie u bent.`,
+                button: `Stem met Yivi`,
+                errorPrefix: `Invoerfout`,
+                missing: `Kies een antwoord.`,
+                noCard: `Heeft u nog geen stempas voor deze stemming?`,
+                getCard: `Haal eerst een stempas op`
+            },
+            done: {
+                heading: `Uw stem is geteld`,
+                body: `U stemde: [].`,
+                repeatedHeading: `Met deze stempas is al gestemd`,
+                repeatedBody: `Een stempas telt één keer. Uw eerdere stem blijft staan: [].`,
+                codeHeading: `Uw anonieme stemcode`,
+                codeBody: `Deze code staat ook op uw stempas in de Yivi-app. In de stembus kunt u opzoeken of uw stem is geteld.`
+            },
+            closed: {
+                heading: `De stemming is gesloten`,
+                body: `U kunt niet meer stemmen. Hieronder ziet u de uitslag.`
+            },
+            cancelled: {
+                heading: `Niet afgerond`,
+                card: `U heeft het ophalen van de stempas niet afgerond in de Yivi-app. Probeer het opnieuw.`,
+                vote: `U heeft uw stem niet ondertekend in de Yivi-app. Heeft u nog geen stempas voor deze stemming? Haal die dan eerst op.`
+            },
+            error: {
+                heading: `Er ging iets mis`,
+                body: `De verbinding met Yivi is niet gelukt. Probeer het opnieuw.`
+            },
+            invalid: {
+                heading: `Uw stem is niet geteld`,
+                body: `Het ondertekenen met uw stempas is niet gelukt. Probeer het opnieuw.`
+            },
+            results: { open: `Tussenstand`, closed: `Uitslag` },
+            ballotBox: `Bekijk de stembus`,
+            explanation: `Hoe werkt het, en waarom is het anoniem?`
+        },
+        dialog: {
+            close: `Sluiten`,
+            cancel: `Annuleren`,
+            scan: `Scan de QR-code hieronder met uw Yivi-app.`,
+            openApp: `Open uw Yivi-app met de knop hieronder.`,
+            comeBack: `Kom daarna terug naar deze pagina.`,
+            card: {
+                heading: `Stempas ophalen`,
+                intro: `Doorloop de volgende stappen:`,
+                appStep: `Kies in uw Yivi-app of u de stempas wilt ontvangen.`
+            },
+            vote: {
+                heading: `Stem ondertekenen`,
+                intro: `Doorloop de volgende stappen:`,
+                appStep: `Controleer in uw Yivi-app uw keuze en onderteken die met uw stempas.`
+            }
+        },
+        notFound: {
+            heading: `Deze stemming bestaat niet (meer)`,
+            body: `Stemmingen worden niet bewaard. Controleer het adres, of start een nieuwe stemming.`,
+            link: `Start een stemming`
+        },
+        unreachable: {
+            heading: `De stemming is niet bereikbaar`,
+            body: `De stemming kon niet worden opgehaald. Controleer uw internetverbinding en herlaad de pagina.`
+        }
+    },
+
     showQrOnMobile: {
         label: `Heeft u Yivi op een ander apparaat?`,
         link: `Toon QR-code`
@@ -911,6 +1109,9 @@ Deze verklaring is gebaseerd op de [Toegankelijkheidcheck 'Probeer Yivi uit'](/a
         },
         demo6: {
             header: { src: 'wijken/westelijk-havengebied', alt: 'Foto van een kunstwerk in de openbare ruimte' }
+        },
+        demo7: {
+            header: { src: 'amsterdam-algemeen', alt: 'Foto van het Centraal Station' }
         }
     },
 

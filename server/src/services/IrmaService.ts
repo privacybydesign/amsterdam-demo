@@ -1,11 +1,16 @@
 import { Service } from 'typedi';
 import { config } from '@config/index';
-import { CredentialSet } from '@typedefs/index';
+import { CredentialSet, IIssuanceCredential } from '@typedefs/index';
 import Logger from '@loaders/logger';
 
 // Load IRMA libraries
 const IrmaBackend = require('@privacybydesign/irma-backend');
 const IrmaJwt = require('@privacybydesign/irma-jwt');
+
+export interface ISessionOptions {
+    /** URL the IRMA server POSTs the session result to when the session ends. */
+    callbackUrl?: string;
+}
 
 // IRMA Service
 @Service()
@@ -31,17 +36,32 @@ export default class {
         };
     };
 
+    private createIssuanceRequest = (credentials: IIssuanceCredential[]) => {
+        return {
+            '@context': 'https://irma.app/ld/request/issuance/v2',
+            credentials
+        };
+    };
+
     private createJWT = (authmethod: string, key: string, iss: string, irmaRequest: any) => {
         const irmaJwt = new IrmaJwt(authmethod, { secretKey: key, iss });
         const jwt = irmaJwt.signSessionRequest(irmaRequest);
         return jwt;
     };
 
-    private requestSession = async (request: unknown): Promise<{ sessionPtr: string; token: string }> => {
+    private requestSession = async (
+        sessionRequest: unknown,
+        options: ISessionOptions = {}
+    ): Promise<{ sessionPtr: string; token: string }> => {
         const authmethod = 'publickey';
+        // With a callback URL the request is wrapped: the IRMA server POSTs the
+        // result of the session to that URL as soon as the session ends.
+        const request = options.callbackUrl
+            ? { request: sessionRequest, callbackUrl: options.callbackUrl }
+            : sessionRequest;
         const jwt = this.createJWT(authmethod, process.env.PRIVATE_KEY as string, config.requestorname, request);
 
-        Logger.info(`IrmaService.createDisclosureRequest called with request ${JSON.stringify(request)}`);
+        Logger.info(`IrmaService.requestSession called with request ${JSON.stringify(request)}`);
 
         // Return sessionPtr (QR Code) and token
         const res = await this.irmaBackend.startSession(jwt);
@@ -57,19 +77,33 @@ export default class {
 
     public requestSignatureSession = async (
         credentialsToRequest: CredentialSet,
-        message: string
+        message: string,
+        options?: ISessionOptions
     ): Promise<{ sessionPtr: string; token: string }> => {
         const request = this.createSignatureRequest(credentialsToRequest, message);
-        return await this.requestSession(request);
+        return await this.requestSession(request, options);
     };
 
-    public requestSessionResult = async (token: string): Promise<any> => {
+    // Attributes that are random blind in the credential type (see demo 7) must
+    // be left out: the IRMA server and the Yivi app make up their value together.
+    public requestIssuanceSession = async (
+        credentials: IIssuanceCredential[],
+        options?: ISessionOptions
+    ): Promise<{ sessionPtr: string; token: string }> => {
+        const request = this.createIssuanceRequest(credentials);
+        return await this.requestSession(request, options);
+    };
+
+    // `keepSession` leaves a finished session on the IRMA server. Use it when the
+    // result is read before the browser has seen that the session is done: the
+    // browser follows the session on the IRMA server and fails when it is gone.
+    public requestSessionResult = async (token: string, keepSession = false): Promise<any> => {
         try {
             Logger.info(`IrmaService.requestSessionResult called for session ${token}`);
             const result = await this.irmaBackend.getSessionResult(token);
 
             // Remove the IRMA and backend session if status is DONE
-            if (result.status === 'DONE') {
+            if (result.status === 'DONE' && !keepSession) {
                 await this.irmaBackend.cancelSession(token);
             }
 

@@ -11,6 +11,7 @@ import demo3 from './demo3';
 import demo4 from './demo4';
 import demo5 from './demo5';
 import demo6 from './demo6';
+import demo7 from './demo7';
 import result from './result';
 import vote from './vote';
 import redirects from './redirects';
@@ -24,6 +25,7 @@ export default () => {
     demo4(router);
     demo5(router);
     demo6(router);
+    demo7(router);
     result(router);
     vote(router);
     redirects(router);

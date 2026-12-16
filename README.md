@@ -18,6 +18,14 @@ popd
 
 Set `SESSION_KEY` on deployed environments: the secret that signs the session, result-binding and CSRF cookies. Use a long random value (`openssl rand -base64 32`) and give every instance the same one. Without it the backend signs with a random key that it generates on each start and logs a warning, so cookies stop working after a restart and are not valid on another instance.
 
+### Live voting (demo 7)
+
+Demo 7 (`/stemmen`) keeps its polls and votes in the memory of the backend. It needs a single instance of the backend, and a restart ends all polls.
+
+The requestor needs permission on the IRMA server to issue `irma-demo.stemmen.stempas`. An IRMA server in production mode lets a requestor issue nothing unless `issue_perms` says so.
+
+Set `PUBLIC_URL` to the public address of the site (for example `https://demo.example`) to have the IRMA server report finished sessions to the backend. A vote then counts as soon as it is signed, also when the voter does not return from the Yivi app to the browser. Without `PUBLIC_URL` a vote counts once the voter is back on the page. The IRMA server must be able to reach the address, and it only accepts such sessions when it signs its reports (a JWT private key is installed) or when `allow_unsigned_callbacks` is set. The IRMA server of `docker-compose.yml` does neither, so leave `PUBLIC_URL` unset there.
+
 ## Install npm packages
 
 ```sh

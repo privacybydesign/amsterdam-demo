@@ -17,6 +17,11 @@ export interface IConfig {
     docroot: string;
     port: number;
     environment?: string;
+    /**
+     * Public address of this site (PUBLIC_URL), for example https://demo.example.
+     * When set, the IRMA server is asked to report finished sessions of demo 7 to it.
+     */
+    publicUrl?: string;
 }
 
 const configToUse: IConfig = configDev;

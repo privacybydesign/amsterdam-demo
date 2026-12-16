@@ -11,10 +11,13 @@ import A11Y from '@components/A11Y/A11Y';
 import VotePage from '@pages/Vote';
 import NotFound from '@components/NotFound/NotFound';
 import { DEMO6_PATH } from '@components/Demo6/paths';
+import { DEMO7_PATH } from '@components/Demo7/paths';
 
 // Demo 6 is built with the Amsterdam Design System. It is loaded on demand, so the
 // other pages do not download (or get styled by) the design system.
 const Demo6 = React.lazy(() => import(/* webpackChunkName: "demo6" */ '@components/Demo6/Demo6'));
+// Demo 7 uses the design system as well.
+const Demo7 = React.lazy(() => import(/* webpackChunkName: "demo7" */ '@components/Demo7/Demo7'));
 
 interface IRoute {
     path: string;
@@ -37,6 +40,7 @@ const AppRoutes: IAppRoutes = {
     DEMO4: { path: '/geveltuin-aanvragen', component: Demo4 },
     DEMO5: { path: '/overlast-melden', component: Demo5 },
     DEMO6: { path: DEMO6_PATH, component: Demo6, standalone: true, nested: true },
+    DEMO7: { path: DEMO7_PATH, component: Demo7, standalone: true, nested: true },
     COOKIES: { path: '/cookies', component: Cookies },
     IE_SUPPORT: { path: '/ie-support', component: IESupport },
     A11Y: { path: '/toegankelijkheidsverklaring', component: A11Y },
