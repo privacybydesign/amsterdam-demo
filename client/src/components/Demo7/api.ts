@@ -66,6 +66,13 @@ export const setPollStatus = (
     adminToken: string
 ): Promise<{ poll: IPoll; admin: boolean }> => post(`/polls/${pollId}/status`, { status }, adminHeaders(adminToken));
 
+/** Reveals the result of the poll to everybody, or hides it again. */
+export const setPollRevealed = (
+    pollId: string,
+    revealed: boolean,
+    adminToken: string
+): Promise<{ poll: IPoll; admin: boolean }> => post(`/polls/${pollId}/reveal`, { revealed }, adminHeaders(adminToken));
+
 /** Asks the server how a Yivi session ended. It counts the voting card or the vote when it had not done so yet. */
 export const fetchSessionOutcome = (pollId: string, kind: SessionKind, sessionId: string): Promise<ISessionOutcome> =>
     post(`/polls/${pollId}/${kind}/result?sid=${sessionId}`);

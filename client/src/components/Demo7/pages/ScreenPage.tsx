@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { Accordion, Alert, Button, Grid, Heading, Paragraph } from '@amsterdam/design-system-react';
+import { Accordion, Alert, Button, Grid, Heading, Icon, Paragraph } from '@amsterdam/design-system-react';
+import { CameraIcon } from '@amsterdam/design-system-react-icons';
 import { useContent } from '@services/ContentProvider';
-import { setPollStatus } from '../api';
+import { setPollRevealed, setPollStatus } from '../api';
 import BallotBox from '../BallotBox';
 import Explanation from '../Explanation';
 import { pollPath } from '../paths';
@@ -14,6 +15,8 @@ import usePoll from '../usePoll';
 
 // The screen follows the votes as they come in.
 export const SCREEN_INTERVAL_MS = 1000;
+
+type Change = (adminToken: string) => Promise<{ poll: IPoll; admin: boolean }>;
 
 /** A QR code for the given text as the source of an image, once it has been drawn. */
 const useQrCode = (text: string): string | undefined => {
@@ -41,7 +44,8 @@ interface IProps {
     pollId: string;
 }
 
-// The page for the screen of the presenter: how to join, and the votes as they come in.
+// The page for the screen of the presenter: how to join, and how many votes
+// there are. The result stays hidden until the presenter reveals it.
 const ScreenPage: React.FC<IProps> = ({ pollId }) => {
     const { screen } = useContent().demo7;
     const adminToken = useMemo(() => readPollMemory(pollId).adminToken, [pollId]);
@@ -61,14 +65,15 @@ const ScreenPage: React.FC<IProps> = ({ pollId }) => {
 
     const { poll, admin } = state;
     const open = poll.status === 'open';
+    const { revealed } = poll;
 
-    const changeStatus = async (status: IPoll['status']) => {
+    const change = async (request: Change) => {
         if (!adminToken) {
             return;
         }
         setBusy(true);
         try {
-            const changed = await setPollStatus(pollId, status, adminToken);
+            const changed = await request(adminToken);
             show(changed.poll, changed.admin);
             setFailed(false);
         } catch (e) {
@@ -90,15 +95,29 @@ const ScreenPage: React.FC<IProps> = ({ pollId }) => {
             <Grid.Cell span={{ narrow: 4, medium: 3, wide: 4 }}>
                 {open ? (
                     <div className="demo7-join" data-testid="join">
-                        <Heading level={2}>{screen.join.heading}</Heading>
-                        <Paragraph>{screen.join.body}</Paragraph>
-                        {qrCode && <img alt={screen.join.qrAlt} className="demo7-join-qr" src={qrCode} />}
+                        {/* The code holds a web address. The label on it says which scanner
+                            reads it: the Yivi app only knows the QR codes of Yivi itself. */}
+                        <div className="demo7-join-code">
+                            <div className="demo7-join-label">
+                                <Icon color="inverse" size="heading-3" svg={CameraIcon} />
+                                <div>
+                                    <Heading color="inverse" data-testid="joinCamera" level={2} size="level-3">
+                                        {screen.join.camera}
+                                    </Heading>
+                                    <Paragraph color="inverse" data-testid="joinNote">
+                                        {screen.join.notYivi}
+                                    </Paragraph>
+                                </div>
+                            </div>
+                            {qrCode && <img alt={screen.join.qrAlt} className="demo7-join-qr" src={qrCode} />}
+                        </div>
                         <Paragraph>
                             {screen.join.address}{' '}
                             <strong className="demo7-join-address" data-testid="joinAddress">
                                 {address.replace(/^https?:\/\//, '')}
                             </strong>
                         </Paragraph>
+                        <Paragraph size="small">{screen.join.after}</Paragraph>
                     </div>
                 ) : (
                     <Alert data-testid="closedAlert" heading={screen.closed.heading} headingLevel={2}>
@@ -108,28 +127,54 @@ const ScreenPage: React.FC<IProps> = ({ pollId }) => {
             </Grid.Cell>
 
             <Grid.Cell span={{ narrow: 4, medium: 5, wide: 8 }}>
-                <Heading className="ams-mb-m" level={2}>
-                    {open ? screen.results.open : screen.results.closed}
-                </Heading>
-                <Results large poll={poll} />
+                {revealed ? (
+                    <>
+                        <Heading className="ams-mb-m" level={2}>
+                            {open ? screen.results.open : screen.results.closed}
+                        </Heading>
+                        <Results large poll={poll} />
+                    </>
+                ) : (
+                    <div data-testid="counter">
+                        <Heading level={2}>{screen.counter.heading}</Heading>
+                        <p className="demo7-counter">
+                            {/* A new number is a new element, so that it plays its animation. */}
+                            <span className="demo7-counter-number" data-testid="voteCount" key={poll.votes}>
+                                {poll.votes}
+                            </span>
+                        </p>
+                        <Paragraph>{screen.counter.hidden}</Paragraph>
+                    </div>
+                )}
 
                 <dl className="demo7-stats">
                     <div className="demo7-stat">
                         <dt>{screen.stats.cards}</dt>
                         <dd data-testid="cardCount">{poll.cards}</dd>
                     </div>
-                    <div className="demo7-stat">
-                        <dt>{screen.stats.votes}</dt>
-                        <dd data-testid="voteCount">{poll.votes}</dd>
-                    </div>
+                    {revealed && (
+                        <div className="demo7-stat">
+                            <dt>{screen.stats.votes}</dt>
+                            <dd data-testid="voteCount">{poll.votes}</dd>
+                        </div>
+                    )}
                 </dl>
 
                 {admin && (
                     <div className="demo7-controls">
                         <Button
+                            data-testid="revealButton"
+                            disabled={busy}
+                            onClick={() => change(token => setPollRevealed(pollId, !revealed, token))}
+                            type="button"
+                            variant={revealed ? 'secondary' : 'primary'}
+                        >
+                            {revealed ? screen.controls.hide : screen.controls.reveal}
+                        </Button>
+                        <Button
                             data-testid="statusButton"
                             disabled={busy}
-                            onClick={() => changeStatus(open ? 'closed' : 'open')}
+                            onClick={() => change(token => setPollStatus(pollId, open ? 'closed' : 'open', token))}
                             type="button"
                             variant="secondary"
                         >
@@ -154,9 +199,12 @@ const ScreenPage: React.FC<IProps> = ({ pollId }) => {
 
             <Grid.Cell span={{ narrow: 4, medium: 5, wide: 8 }} start={{ narrow: 1, medium: 4, wide: 5 }}>
                 <Accordion headingLevel={2}>
-                    <Accordion.Section label={screen.ballotBox}>
-                        <BallotBox live poll={poll} />
-                    </Accordion.Section>
+                    {/* The ballot box holds the result. */}
+                    {revealed && (
+                        <Accordion.Section label={screen.ballotBox}>
+                            <BallotBox live poll={poll} />
+                        </Accordion.Section>
+                    )}
                     <Accordion.Section label={screen.explanation}>
                         <Explanation headingLevel={3} />
                     </Accordion.Section>

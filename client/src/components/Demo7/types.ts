@@ -1,6 +1,7 @@
 export interface IPollOption {
     label: string;
-    votes: number;
+    /** The votes for this option; not known until the result is revealed. */
+    votes?: number;
 }
 
 export interface IPoll {
@@ -9,6 +10,8 @@ export interface IPoll {
     options: IPollOption[];
     language: 'nl' | 'en';
     status: 'open' | 'closed';
+    /** Whether the presenter has revealed the result: the votes per option and the ballot box. */
+    revealed: boolean;
     /** Number of voting cards handed out. */
     cards: number;
     /** Number of votes in the ballot box. */

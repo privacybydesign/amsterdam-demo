@@ -62,7 +62,7 @@ Would you like to know more about Yivi?
         },
         demo7Card: {
             title: `Demo 7: Live voting`,
-            body: `Let a room vote with an anonymous voting card. The result appears on the screen right away and nobody sees who voted for what.`
+            body: `Let a room vote with an anonymous voting card. The screen counts the votes, you reveal the result, and nobody sees who voted for what.`
         },
         sidebar: {
             box: `Prove who you are with Yivi, simply and in a way that suits you
@@ -838,7 +838,7 @@ This can be used for:
         },
         start: {
             title: `Live voting with an anonymous voting card`,
-            intro: `Let a room vote live with Yivi. Everyone gets a voting card in the Yivi app and signs a choice with it. The result appears on the screen right away, and nobody can see who voted for what.`,
+            intro: `Let a room vote live with Yivi. Everyone gets a voting card in the Yivi app and signs a choice with it. The screen counts the votes and you reveal the result when you want. Nobody can see who voted for what.`,
             form: {
                 heading: `Start a poll`,
                 question: `Question`,
@@ -873,7 +873,7 @@ This can be used for:
                     },
                     {
                         title: `Check.`,
-                        body: `The ballot box is public. Everyone can look up whether their own voting number is in it, with the right choice.`
+                        body: `Once the result is revealed, the ballot box is public. Everyone can look up whether their own voting number is in it, with the right choice.`
                     }
                 ]
             },
@@ -888,18 +888,25 @@ This can be used for:
         },
         screen: {
             join: {
-                heading: `Join the vote`,
-                body: `Scan the QR code with the camera of your phone, not with the scanner of the Yivi app. On the page that opens, you vote with the Yivi app.`,
+                camera: `Scan with the camera of your phone`,
+                notYivi: `Regular QR code, not a Yivi QR code`,
                 qrAlt: `QR code with the address of this poll`,
-                address: `Or go to`
+                address: `Or go to`,
+                after: `The scanner in the Yivi app does not recognise this code. On the page that opens, you vote with the Yivi app.`
             },
             closed: {
                 heading: `The poll is closed`,
                 body: `Voting is no longer possible.`
             },
+            counter: {
+                heading: `Votes cast`,
+                hidden: `The result stays hidden until it is revealed.`
+            },
             results: { open: `Current result`, closed: `Result` },
             stats: { cards: `Voting cards issued`, votes: `Votes cast` },
             controls: {
+                reveal: `Reveal the result`,
+                hide: `Hide the result`,
                 close: `Close poll`,
                 reopen: `Reopen poll`,
                 failed: {
@@ -950,11 +957,17 @@ This can be used for:
                 repeatedHeading: `This voting card has already been used`,
                 repeatedBody: `A voting card counts once. Your earlier vote stands: [].`,
                 codeHeading: `Your anonymous voting number`,
-                codeBody: `This number is also on your voting card in the Yivi app. You can look it up in the ballot box to check that your vote was counted.`
+                codeBody: `This number is also on your voting card in the Yivi app. Once the result is revealed, you can look it up in the ballot box to check that your vote was counted.`
             },
             closed: {
                 heading: `The poll is closed`,
-                body: `You can no longer vote. The result is shown below.`
+                body: `You can no longer vote.`
+            },
+            hidden: {
+                heading: `The result will follow`,
+                body: `The result appears here as soon as it is revealed on the screen.`,
+                vote: `So far [] vote has been cast.`,
+                votes: `So far [] votes have been cast.`
             },
             cancelled: {
                 heading: `Not completed`,

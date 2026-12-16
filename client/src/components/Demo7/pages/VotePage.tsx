@@ -24,7 +24,7 @@ import { IPollMemory, PENDING_SESSION_TTL_MS, readPollMemory, updatePollMemory }
 import { ISessionOutcome, SessionFailure, SessionKind } from '../types';
 import usePoll from '../usePoll';
 
-// A phone only needs to know whether the poll is still open, and the result once it voted.
+// A phone only needs to know whether the poll is still open, and the result once that is revealed.
 export const VOTER_INTERVAL_MS = 4000;
 
 // How often a session that was started before the page (re)loaded is asked for:
@@ -351,17 +351,30 @@ const VotePage: React.FC<IProps> = ({ pollId }) => {
                     </section>
                 )}
 
-                {(counted || !open) && (
-                    <section className="ams-mb-xl">
+                {(counted || !open) && poll.revealed && (
+                    <section className="ams-mb-xl" data-testid="resultSection">
                         <Heading className="ams-mb-m" level={2}>
                             {open ? vote.results.open : vote.results.closed}
                         </Heading>
                         <Results ownOption={counted?.option} poll={poll} />
                     </section>
                 )}
+                {/* Until the presenter reveals the result, a voter only sees how many votes there are. */}
+                {(counted || !open) && !poll.revealed && (
+                    <section className="ams-prose ams-mb-xl" data-testid="hiddenResult">
+                        <Heading level={2}>{vote.hidden.heading}</Heading>
+                        <Paragraph>{vote.hidden.body}</Paragraph>
+                        <Paragraph>
+                            {insertInPlaceholders(
+                                poll.votes === 1 ? vote.hidden.vote : vote.hidden.votes,
+                                String(poll.votes)
+                            )}
+                        </Paragraph>
+                    </section>
+                )}
 
                 <Accordion headingLevel={2}>
-                    {(counted || !open) && (
+                    {(counted || !open) && poll.revealed && (
                         <Accordion.Section label={vote.ballotBox}>
                             <BallotBox ownCode={counted?.code} poll={poll} />
                         </Accordion.Section>

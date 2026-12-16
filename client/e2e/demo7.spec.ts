@@ -3,14 +3,21 @@ import { test, expect, BrowserContext, Page, devices } from '@playwright/test';
 // Demo 7 (live voting) in a real browser, with a presenter and two voters who
 // each have a browser of their own. The backend and the IRMA server are mocked:
 // a session "completes" after a few status polls, as if the user accepted the
-// voting card or signed the vote in the Yivi app.
+// voting card or signed the vote in the Yivi app. Like the real backend, the
+// mocked one keeps the result to itself until the presenter reveals it.
 
 const DEMO_PATH = '/stemmen';
 const POLL_ID = 'ABC234';
 const IRMA_SERVER = 'http://localhost:4000/irma/session';
 
 interface IBackend {
-    poll: null | { question: string; options: string[]; status: 'open' | 'closed'; cards: number };
+    poll: null | {
+        question: string;
+        options: string[];
+        status: 'open' | 'closed';
+        revealed: boolean;
+        cards: number;
+    };
     /** Voting number → option. */
     ballots: Map<string, number>;
     /** Session id → what it is for. */
@@ -31,12 +38,12 @@ const connect = async (context: BrowserContext, backend: IBackend, votingNumber 
         return {
             id: POLL_ID,
             question: poll.question,
-            options: poll.options.map((label, index) => ({
-                label,
-                votes: chosen.filter(option => option === index).length
-            })),
+            options: poll.options.map((label, index) =>
+                poll.revealed ? { label, votes: chosen.filter(option => option === index).length } : { label }
+            ),
             language: 'nl',
             status: poll.status,
+            revealed: poll.revealed,
             cards: poll.cards,
             votes: backend.ballots.size
         };
@@ -59,7 +66,13 @@ const connect = async (context: BrowserContext, backend: IBackend, votingNumber 
             return route.fulfill({ status: 403, body: 'Forbidden' });
         }
         if (post && path === '/polls') {
-            backend.poll = { question: body.question, options: body.options, status: 'open', cards: 0 };
+            backend.poll = {
+                question: body.question,
+                options: body.options,
+                status: 'open',
+                revealed: false,
+                cards: 0
+            };
             return route.fulfill({ status: 201, json: { poll: publicPoll(), adminToken: 'admin-token' } });
         }
         if (!backend.poll || !path.startsWith(`/polls/${POLL_ID}`)) {
@@ -73,6 +86,9 @@ const connect = async (context: BrowserContext, backend: IBackend, votingNumber 
             return route.fulfill({ json: { poll: publicPoll(), admin } });
         }
         if (!post && action === '/ballots') {
+            if (!poll.revealed) {
+                return route.fulfill({ status: 409, json: { error: 'hidden' } });
+            }
             const ballots = [...backend.ballots].map(([code, option]) => ({ code, option }));
             return route.fulfill({ json: { ballots: ballots.sort((a, b) => a.code.localeCompare(b.code)) } });
         }
@@ -81,6 +97,13 @@ const connect = async (context: BrowserContext, backend: IBackend, votingNumber 
                 return route.fulfill({ status: 403, json: { error: 'forbidden' } });
             }
             poll.status = body.status;
+            return route.fulfill({ json: { poll: publicPoll(), admin: true } });
+        }
+        if (post && action === '/reveal') {
+            if (!admin) {
+                return route.fulfill({ status: 403, json: { error: 'forbidden' } });
+            }
+            poll.revealed = body.revealed;
             return route.fulfill({ json: { poll: publicPoll(), admin: true } });
         }
         if (post && (action === '/card' || action === '/vote')) {
@@ -171,7 +194,10 @@ test('demo 7 is linked from the homepage and uses the Amsterdam Design System', 
     expect(errors, errors.join('\n')).toHaveLength(0);
 });
 
-test('a presenter starts a poll, the audience votes and the screen follows', async ({ page, browser }) => {
+test('a presenter starts a poll, the audience votes, the screen counts and the result is revealed', async ({
+    page,
+    browser
+}) => {
     const errors: string[] = [];
     const backend = newBackend();
     await connect(page.context(), backend);
@@ -187,12 +213,15 @@ test('a presenter starts a poll, the audience votes and the screen follows', asy
     await expect(page.getByRole('heading', { level: 1, name: 'Zou u met Yivi willen stemmen?' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'QR-code met het adres van deze stemming' })).toBeVisible();
     await expect(page.getByTestId('joinAddress')).toHaveText(`localhost:4000${DEMO_PATH}/${POLL_ID}`);
+    // The QR code holds a web address: it is for the camera, not for the Yivi app.
+    await expect(page.getByTestId('joinCamera')).toHaveText('Scan met de camera van uw telefoon');
+    await expect(page.getByTestId('joinNote')).toHaveText('Gewone QR-code, geen Yivi-QR-code');
     await expect(page.getByTestId('cardCount')).toHaveText('0');
     await expect(page.getByTestId('voteCount')).toHaveText('0');
-    // The screen has room for the result: the bars are next to the QR code.
+    // The screen has room for both: the counter is next to the QR code.
     const qrBox = await page.getByTestId('join').boundingBox();
-    const resultsBox = await page.getByTestId('results').boundingBox();
-    expect(resultsBox!.x).toBeGreaterThan(qrBox!.x + qrBox!.width);
+    const counterBox = await page.getByTestId('counter').boundingBox();
+    expect(counterBox!.x).toBeGreaterThan(qrBox!.x + qrBox!.width);
 
     // Somebody in the audience opens the address of the QR code on a phone.
     const phone = await browser.newContext({ ...devices['Pixel 7'], baseURL: 'http://localhost:4000' });
@@ -215,18 +244,19 @@ test('a presenter starts a poll, the audience votes and the screen follows', asy
     await expect(cardDialog).toBeHidden();
     await expect(page.getByTestId('cardCount')).toHaveText('1');
 
-    // Step 2: the vote. It is on the screen right away.
+    // Step 2: the vote. The screen counts it right away, but does not say what it was for.
     await choose(voter, 'Nee');
     await voter.getByRole('button', { name: 'Stem met Yivi' }).click();
     await expect(voter.getByRole('dialog', { name: 'Stem ondertekenen' })).toBeVisible();
     await expect(voter.getByRole('heading', { name: 'Uw stem is geteld' })).toBeVisible();
     await expect(voter.getByTestId('countedAlert')).toContainText('U stemde: Nee.');
     await expect(voter.getByTestId('ownCode')).toHaveText('k3JxVotingNumberOfTheFirstVoter');
-    await expect(voter.getByTestId('result')).toHaveText(['Ja0 stemmen0%', /Nee \(uw stem\)1 stem100%/]);
+    await expect(voter.getByTestId('hiddenResult')).toContainText('Er is tot nu toe 1 stem uitgebracht.');
+    await expect(voter.getByTestId('result')).toHaveCount(0);
     expect(await voter.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
     await expect(page.getByTestId('voteCount')).toHaveText('1');
-    await expect(page.getByTestId('result')).toHaveText(['Ja0 stemmen0%', 'Nee1 stem100%']);
+    await expect(page.getByTestId('result')).toHaveCount(0);
 
     // The vote is still there after a reload: the page remembers it.
     await voter.reload();
@@ -247,7 +277,20 @@ test('a presenter starts a poll, the audience votes and the screen follows', asy
     await expect(second.getByRole('heading', { name: 'Uw stem is geteld' })).toBeVisible();
 
     await expect(page.getByTestId('cardCount')).toHaveText('2');
+    await expect(page.getByTestId('voteCount')).toHaveText('2');
+    // Nothing gives the result away yet: no bars, and no ballot box.
+    await expect(page.getByTestId('result')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Bekijk de stembus' })).toHaveCount(0);
+    await expect(second.getByRole('button', { name: 'Bekijk de stembus' })).toHaveCount(0);
+
+    // The presenter reveals the result: it appears on the screen and on the phones.
+    await page.getByRole('button', { name: 'Onthul de uitslag' }).click();
     await expect(page.getByTestId('result')).toHaveText(['Ja1 stem50%', 'Nee1 stem50%']);
+    await expect(page.getByTestId('counter')).toHaveCount(0);
+    await expect(voter.getByTestId('result')).toHaveText(['Ja1 stem50%', /Nee \(uw stem\)1 stem50%/], {
+        timeout: 10000
+    });
+    await expect(page.getByRole('button', { name: 'Verberg de uitslag' })).toBeVisible();
     // A longer bar for more votes: both bars are equally long now.
     const bars = page.locator('.demo7-result-bar');
     await expect
@@ -263,10 +306,10 @@ test('a presenter starts a poll, the audience votes and the screen follows', asy
         /A7pQVotingNumberOfTheSecondVoter\s*Ja/,
         /k3JxVotingNumberOfTheFirstVoter\s*Nee/
     ]);
-    await second.getByRole('button', { name: 'Bekijk de stembus' }).click();
+    await second.getByRole('button', { name: 'Bekijk de stembus' }).click({ timeout: 10000 });
     await expect(second.getByTestId('ballot').first()).toContainText('(uw stem)');
 
-    // The presenter closes the poll: the screen and the phones show the result.
+    // The presenter closes the poll: the screen and the phones show the final result.
     await page.getByRole('button', { name: 'Sluit stemming' }).click();
     await expect(page.getByRole('heading', { name: 'De stemming is gesloten' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'QR-code met het adres van deze stemming' })).toHaveCount(0);
@@ -278,6 +321,7 @@ test('a presenter starts a poll, the audience votes and the screen follows', asy
     const late = await latecomer.newPage();
     await late.goto(`${DEMO_PATH}/${POLL_ID}`);
     await expect(late.getByRole('heading', { name: 'De stemming is gesloten' })).toBeVisible();
+    await expect(late.getByTestId('result')).toHaveText(['Ja1 stem50%', 'Nee1 stem50%']);
     await expect(late.getByRole('button', { name: 'Haal stempas op met Yivi' })).toHaveCount(0);
     await expect(late.getByRole('button', { name: 'Stem met Yivi' })).toHaveCount(0);
 
@@ -289,7 +333,13 @@ test('a presenter starts a poll, the audience votes and the screen follows', asy
 
 test('a voting card counts once', async ({ page, browser }) => {
     const backend = newBackend();
-    backend.poll = { question: 'Zou u met Yivi willen stemmen?', options: ['Ja', 'Nee'], status: 'open', cards: 1 };
+    backend.poll = {
+        question: 'Zou u met Yivi willen stemmen?',
+        options: ['Ja', 'Nee'],
+        status: 'open',
+        revealed: false,
+        cards: 1
+    };
     // This voting card was used before, in another browser.
     backend.ballots.set('k3JxVotingNumberOfTheFirstVoter', 0);
     await connect(page.context(), backend, 'k3JxVotingNumberOfTheFirstVoter');
@@ -301,15 +351,17 @@ test('a voting card counts once', async ({ page, browser }) => {
 
     await expect(page.getByRole('heading', { name: 'Met deze stempas is al gestemd' })).toBeVisible();
     await expect(page.getByTestId('alreadyVotedAlert')).toContainText('Uw eerdere stem blijft staan: Ja.');
-    await expect(page.getByTestId('result')).toHaveText([/Ja \(uw stem\)1 stem100%/, 'Nee0 stemmen0%']);
+    await expect(page.getByTestId('hiddenResult')).toContainText('Er is tot nu toe 1 stem uitgebracht.');
 
-    // Only the browser that started the poll can close it.
+    // Only the browser that started the poll can close it or reveal its result.
     const screen = await browser.newContext({ baseURL: 'http://localhost:4000' });
     await connect(screen, backend);
     const other = await screen.newPage();
     await other.goto(`${DEMO_PATH}/${POLL_ID}/scherm`);
     await expect(other.getByTestId('voteCount')).toHaveText('1');
     await expect(other.getByRole('button', { name: 'Sluit stemming' })).toHaveCount(0);
+    await expect(other.getByRole('button', { name: 'Onthul de uitslag' })).toHaveCount(0);
+    await expect(other.getByTestId('result')).toHaveCount(0);
     await screen.close();
 });
 

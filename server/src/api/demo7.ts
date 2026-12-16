@@ -16,8 +16,10 @@ import { IPoll, IPollSession, parsePollInput, pollStore, toBallots, toPublicPoll
 //    (the issuer) signs the card without ever seeing the number;
 // 2. signs their choice with that card, disclosing only the voting number.
 //
-// The ballot box links voting numbers to choices and is public, so every voter
-// can check that their vote is in it. Nobody can tell whose voting number it is.
+// While the votes come in, only their number is public. The presenter reveals
+// the result. From then on the ballot box, which links voting numbers to
+// choices, is public as well, so every voter can check that their vote is in
+// it. Nobody can tell whose voting number it is.
 //
 // The card only exists as a demo credential, so it is requested from the demo
 // scheme on every environment.
@@ -269,6 +271,10 @@ export default (router: Router) => {
             return;
         }
         res.set('Cache-Control', 'no-store');
+        // The ballot box holds the result.
+        if (!poll.revealed) {
+            return res.status(409).json({ error: 'hidden' });
+        }
         return res.status(200).json({ ballots: toBallots(poll) });
     });
 
@@ -286,6 +292,24 @@ export default (router: Router) => {
         }
         pollStore.setStatus(poll, status);
         Logger.info(`Demo 7 poll ${poll.id} is now ${status}`);
+        return res.status(200).json({ poll: toPublicPoll(poll), admin: true });
+    });
+
+    // Reveals the result (the votes per option and the ballot box) or hides it again.
+    router.post('/demos/demo7/polls/:id/reveal', (req: Request, res: Response) => {
+        const poll = findPoll(req, res);
+        if (!poll) {
+            return;
+        }
+        if (!pollStore.isAdmin(poll, req.get(ADMIN_HEADER))) {
+            return res.status(403).json({ error: 'forbidden' });
+        }
+        const revealed: unknown = req.body?.revealed;
+        if (typeof revealed !== 'boolean') {
+            return res.status(400).json({ error: 'invalid' });
+        }
+        pollStore.setRevealed(poll, revealed);
+        Logger.info(`The result of demo 7 poll ${poll.id} is now ${revealed ? 'revealed' : 'hidden'}`);
         return res.status(200).json({ poll: toPublicPoll(poll), admin: true });
     });
 
