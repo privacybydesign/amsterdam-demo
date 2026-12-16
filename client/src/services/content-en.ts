@@ -889,7 +889,7 @@ This can be used for:
         screen: {
             join: {
                 heading: `Join the vote`,
-                body: `Scan the QR code with the camera of your phone. You need the Yivi app.`,
+                body: `Scan the QR code with the camera of your phone, not with the scanner of the Yivi app. On the page that opens, you vote with the Yivi app.`,
                 qrAlt: `QR code with the address of this poll`,
                 address: `Or go to`
             },

@@ -889,7 +889,7 @@ Dit kan worden gebruikt voor:
         screen: {
             join: {
                 heading: `Stem mee`,
-                body: `Scan de QR-code met de camera van uw telefoon. U heeft de Yivi-app nodig.`,
+                body: `Scan de QR-code met de camera van uw telefoon, niet met de scanner van de Yivi-app. Op de pagina die opent, stemt u met de Yivi-app.`,
                 qrAlt: `QR-code met het adres van deze stemming`,
                 address: `Of ga naar`
             },
